@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { isAdminRole, isOwnerRole } from "@/config/constants"
+import { isAdminRole, isOwnerRole } from "@/config/model/role"
 import { UserBillingNotice } from "@/features/admin/components/user-billing-notice"
 import { useAdminUserActions } from "@/features/admin/hooks/use-admin-user-actions"
 import type { AdminUser } from "@/features/admin/model/admin-user"

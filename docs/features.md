@@ -31,7 +31,7 @@ Login/register/logout UI, forgot/reset-password forms, and a user-info card, bac
 
 ### `demo/ai/` - streaming + resumable AI chat
 
-Streaming AI chat demo using the Vercel AI SDK against OpenRouter. What it's specifically built to show off: **resumable streams** - refresh the page mid-response and it keeps going instead of restarting or losing the reply. Around that it behaves like the well-known chat apps: stop button, retry on errors, copy, regenerate and edit for messages, a stable chat id with a "New chat" button, and an answer that keeps generating while you visit another page.
+Streaming AI chat demo using the Vercel AI SDK against OpenRouter, and the Pro feature of the template (see [`billing.md`](./billing.md#the-pro-feature-ai-chat)). What it's specifically built to show off: **resumable streams** - refresh the page mid-response and it keeps going instead of restarting or losing the reply. Around that it behaves like the well-known chat apps: stop button, retry on errors, copy, regenerate and edit for messages, a stable chat id with a "New chat" button, and an answer that keeps generating while you visit another page.
 
 **Full walkthrough: [demos/ai.md](./demos/ai.md)**
 
@@ -55,13 +55,13 @@ Triggers a real background job from the UI and streams its progress live via Inn
 
 ### `demo/posts/` - canonical CRUD reference
 
-A plain CRUD example against a real Prisma model (`Post`), plus a premium-gated bulk action. What it's specifically built to show off: this is the module to copy when building your own feature - full ownership-checked CRUD, cache invalidation, all four required UI states, delete confirmation, and a `premiumProcedure` reference example.
+A plain CRUD example against a real Prisma model (`Post`), plus a bulk action. What it's specifically built to show off: this is the module to copy when building your own feature - full ownership-checked CRUD, cache invalidation, all four required UI states, and delete confirmation.
 
 **Full walkthrough: [demos/posts.md](./demos/posts.md)**
 
 ### `subscriptions/`
 
-`hooks/use-subscription.ts` exposes `useSubscription()` (raw Polar customer state) and `useHasActiveSubscription()` (the one to actually use - treats everyone as premium when Polar isn't configured). See [`auth-and-billing.md`](./auth-and-billing.md).
+Free and Pro plan: `trpc.subscription.overview`, the hooks (`useSubscription()`, `useHasActiveSubscription()`, ...) and the central billing components (pricing table, current plan, upgrade and portal buttons). See [`billing.md`](./billing.md).
 
 ### `user/`
 
@@ -69,7 +69,7 @@ A plain CRUD example against a real Prisma model (`Post`), plus a premium-gated 
 
 ### `settings/`
 
-The UI for `/settings` - a `Tabs`-based shell (`components/settings-tabs.tsx`) with the active tab synced to a `?tab=` URL param via `nuqs`, so links (e.g. the post-email-verification redirect) can deep-link to a specific category. Currently three categories: `account-settings.tsx` (profile form, email verification badge, change-password form - composes `user/`'s hooks), `subscription-settings.tsx` (current plan, renewal date, upgrade/billing-portal button; explains mock mode when Polar isn't configured) and `general-settings.tsx` (the interface language toggle). To add another category later: add one more `TabsTrigger`/`TabsContent` pair in `settings-tabs.tsx` and a new component file alongside the existing ones.
+The UI for `/settings` (`components/settings-sections.tsx`, laid out by the shared `SectionLayout`: side navigation when there is room, otherwise a list of sections that opens one at a time) with the selected section synced to a `?tab=` URL param via `nuqs`, so links (e.g. the post-email-verification redirect) can deep-link to a specific category. Currently three categories: `account-settings.tsx` (profile form, email verification badge, change-password form - composes `user/`'s hooks), `BillingOverview` from `subscriptions/` (current plan and plans; see [`billing.md`](./billing.md)) and `general-settings.tsx` (the interface language toggle). To add another category later: add its id and an entry in `settings-sections.tsx`, its `settings.sections.<id>` texts and a new component file alongside the existing ones.
 
 ## Adding a new feature
 

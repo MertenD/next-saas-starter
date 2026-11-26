@@ -93,7 +93,7 @@ src/
 │   │   ├── inngest/                  # Trigger + live-status job demo
 │   │   ├── pagination/               # Paginated/filterable table demo (entity components, prefetch)
 │   │   └── posts/                    # Canonical CRUD example (real Prisma model)
-│   ├── subscriptions/                # Polar subscription-state hooks
+│   ├── subscriptions/                # Plan lookup, billing components and hooks
 │   └── user/                         # Current-user data (user.me)
 ├── lib/                              # See "Key files" below
 ├── trpc/
@@ -138,7 +138,9 @@ src/
 | `src/lib/stream-context.ts` | Resumable-stream context for the AI chat demo |
 | `src/lib/analytics.ts` | `PlausibleEvents` type for typed `usePlausible()` custom events |
 | `src/config/env.ts` | Zod-validated `env` object - see [`environment-variables.md`](./environment-variables.md) |
-| `src/config/constants.ts` | App-wide constants |
+| `src/config/constants.ts` | App-wide settings: app name, pagination, default locale |
+| `src/config/plans.ts` | The two pricing plans (Free, Pro): price and feature list, see [`billing.md`](./billing.md) |
+| `src/config/model/` | Types, fixed lists and helpers behind the configuration: plan types, roles, locales, log level. No settings to adjust |
 | `src/trpc/init.ts` | tRPC procedures + middleware |
 | `src/trpc/routers/_app.ts` | Root router - register new routers here |
 | `src/inngest/client.ts` | Inngest client instance |
@@ -153,9 +155,9 @@ src/
 | `baseProcedure` | No | No |
 | `protectedProcedure` | Yes (Better Auth session) | No |
 | `adminProcedure` | Yes | No (requires the `admin` role, else `FORBIDDEN`) |
-| `premiumProcedure` | Yes | Yes (Polar active subscription, or always when Polar is unconfigured) |
+| `premiumProcedure` | Yes | Yes (a paid plan, see [`billing.md`](./billing.md#which-plan-does-a-user-have)) |
 
-Defined in `src/trpc/init.ts`. `protectedProcedure` throws `UNAUTHORIZED` if there's no session. `premiumProcedure` builds on it and additionally throws `FORBIDDEN` unless the user has an active Polar subscription - except when Polar isn't configured at all (`isPolarEnabled` is false), in which case it grants access to everyone, so premium-gated demos still work with zero Polar setup.
+Defined in `src/trpc/init.ts`. `protectedProcedure` throws `UNAUTHORIZED` if there's no session. `premiumProcedure` builds on it and additionally throws `FORBIDDEN` on the free plan. Without Polar everyone has the `pro` plan unless `BILLING_MOCK_PLAN=free`, so the Pro features work with zero Polar setup.
 
 ## Where to go next
 

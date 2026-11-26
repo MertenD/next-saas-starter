@@ -1,0 +1,88 @@
+"use client"
+
+import { SparklesIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
+import type React from "react"
+import { useState } from "react"
+import { useDashboard } from "@/components/dashboard-context"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Spinner } from "@/components/ui/spinner"
+import { useCheckout } from "@/features/subscriptions/hooks/use-billing-actions"
+import { useResendVerificationEmail } from "@/features/user/hooks/use-resend-verification-email"
+
+type UpgradeButtonProps = Omit<
+  React.ComponentProps<typeof Button>,
+  "onClick" | "children"
+>
+
+/**
+ * The one "upgrade" button of the app: starts the checkout of the Pro plan. Users
+ * with an unverified email get a dialog with a resend action instead (an
+ * unverified account must not pay: receipts and account recovery would fail).
+ * Renders nothing when Polar is not configured, there is nothing to buy then.
+ * Only usable under `(dashboard)`.
+ */
+export function UpgradeButton({
+  disabled,
+  ...buttonProps
+}: UpgradeButtonProps) {
+  const t = useTranslations("billing")
+  const { user, polarEnabled } = useDashboard()
+  const checkout = useCheckout()
+  const resend = useResendVerificationEmail()
+  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false)
+
+  if (!polarEnabled) return null
+
+  return (
+    <>
+      <Button
+        {...buttonProps}
+        disabled={disabled || checkout.isPending}
+        onClick={() => {
+          if (!user.emailVerified) {
+            setVerifyDialogOpen(true)
+            return
+          }
+          checkout.mutate()
+        }}
+      >
+        {checkout.isPending ? <Spinner /> : <SparklesIcon />}
+        {t("actions.upgrade", { plan: t("plans.pro.name") })}
+      </Button>
+      <Dialog open={verifyDialogOpen} onOpenChange={setVerifyDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("verifyDialog.title")}</DialogTitle>
+            <DialogDescription>
+              {t("verifyDialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setVerifyDialogOpen(false)}
+            >
+              {t("verifyDialog.cancelButton")}
+            </Button>
+            <Button
+              disabled={resend.isPending}
+              onClick={() => resend.mutate(user.email)}
+            >
+              {resend.isPending && <Spinner />}
+              {t("verifyDialog.resendButton")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}

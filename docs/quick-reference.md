@@ -10,7 +10,7 @@ Server-side (Server Components, Server Actions) - `src/lib/auth-utils.ts`:
 |---|---|
 | `requireAuth()` | Redirects to `/login` if there's no session; otherwise returns the session. First statement of every dashboard page (the layout check does not re-run on navigation). |
 | `requireAdmin()` | Like `requireAuth`, plus redirects non-admins to `/dashboard`. Use at the top of every page under `/admin`. |
-| `requireAuthAndPremium(redirectUrl?)` | Like `requireAuth`, plus redirects if the user has no active Polar subscription. Skipped when Polar isn't configured. |
+| `requireAuthAndPremium(redirectUrl?)` | Like `requireAuth`, plus redirects users on the free plan. |
 | `requireUnauth()` | Redirects signed-in users away from auth-only pages (login, signup) back to `/`. |
 | `getSessionOnServer()` | Reads the session without redirecting; `null` when unauthenticated. |
 | `requirePremiumUserFromRequest(req)` | Route Handler variant of `requireAuthAndPremium` - throws a 401/403 `Response` instead of redirecting. |
@@ -22,8 +22,8 @@ Client-side:
 |---|---|---|
 | `authClient` | `src/lib/auth-client.ts` | Better Auth React client - `signIn`, `signOut`, `useSession`, `checkout`, ... |
 | `useCurrentUser()` | `src/features/user/hooks/use-user.ts` | Current user's profile (`trpc.user.me`). |
-| `useHasActiveSubscription()` | `src/features/subscriptions/hooks/use-subscription.ts` | Standard client-side premium check; treats everyone as premium when Polar isn't configured. Use for UI gating only, not enforcement. |
-| `useSubscription()` | `src/features/subscriptions/hooks/use-subscription.ts` | Raw Polar customer state. Prefer `useHasActiveSubscription` unless you need the raw data. |
+| `useHasActiveSubscription()` | `src/features/subscriptions/hooks/use-subscription.ts` | Standard client-side premium check (paid plan, `undefined` while unknown). Use for UI gating only, not enforcement. |
+| `useSubscription()` | `src/features/subscriptions/hooks/use-subscription.ts` | Plan and running subscription (`trpc.subscription.overview`). |
 
 tRPC procedure builders (`src/trpc/init.ts`) - see [Architecture](./architecture.md#trpc-procedure-types):
 
@@ -31,8 +31,13 @@ tRPC procedure builders (`src/trpc/init.ts`) - see [Architecture](./architecture
 |---|---|
 | `baseProcedure` | Public, no auth. |
 | `protectedProcedure` | Requires a session, throws `UNAUTHORIZED` otherwise. Attaches `ctx.auth`. |
-| `premiumProcedure` | `protectedProcedure` + active subscription check, throws `FORBIDDEN` otherwise. Attaches `ctx.customer`. |
-| `getPolarCustomerState(userId)` / `hasActiveSubscription(customer)` | Server-side, `src/lib/auth-utils.ts`. Request-cached Polar customer lookup (`null` when Polar is off) and the active-subscription predicate; used by every server-side premium check. |
+| `premiumProcedure` | `protectedProcedure` + paid plan check, throws `FORBIDDEN` otherwise. Attaches `ctx.planId`. |
+| `getUserPlan(userId)` / `getEnforcedPlanId(userId)` | Server-side, `src/lib/auth-utils.ts`. The user's plan. Use `getEnforcedPlanId` for access (a failing Polar call counts as `free`). |
+| `getPolarCustomerState(userId)` | Request-cached raw Polar customer lookup (`null` when Polar is off). |
+
+## Billing
+
+The two plans live in `src/config/plans.ts`, their types in `src/config/model/plan.ts`. Pro adds the AI chat, there are no usage limits. Components in `src/features/subscriptions/components/`: `PricingTable`, `PlanBadge`, `UpgradeDialog` (upgrade modal), `UpgradeButton`, `BillingPortalButton`, `CurrentPlanCard`, `BillingOverview`. Details: [Plans and billing](./billing.md).
 
 ## Backend clients & services
 
@@ -78,6 +83,9 @@ Full walkthrough: [Data Fetching](./data-fetching.md).
 | `env` | `src/config/env.ts` | Runtime-validated env vars (Zod). Always import this instead of reading `process.env` directly. |
 | `PAGINATION` | `src/config/constants.ts` | Shared pagination defaults/limits (`DEFAULT_PAGE_SIZE`, `MAX_PAGE_SIZE`, ...). |
 | `APP_NAME` / `APP_DESCRIPTION` | `src/config/constants.ts` | App-wide display name/description for titles, metadata, emails. |
+| `DEFAULT_LOCALE` | `src/config/constants.ts` | Locale without a valid `ui-locale` cookie. |
+| `SUPPORTED_LOCALES` / `isSupportedLocale()` | `src/config/model/locale.ts` | The available languages. |
+| `USER_ROLES` / `isAdminRole()` / `isOwnerRole()` | `src/config/model/role.ts` | Access roles. |
 
 ## UI utilities
 
@@ -85,6 +93,7 @@ Full walkthrough: [Data Fetching](./data-fetching.md).
 |---|---|---|
 | `cn(...inputs)` | `src/lib/utils.ts` | Merges Tailwind classes safely (resolves conflicts) via `clsx` + `tailwind-merge`. Use instead of string concatenation. |
 | `useErrorMessage()` | `src/hooks/use-error-message.ts` | Returns `(error) => string` for Better Auth/fetch errors, never empty and never technical: 5xx and empty messages map to `common.errors.generic`, other errors keep the server's message. The returned function is stable per locale. Use it for every `toast.error(...)` fed by `authClient`. |
+| `useHydrated()` | `src/hooks/use-hydrated.ts` | `false` on the server and during hydration. For data the browser may know before the server HTML is hydrated, see [Data Fetching](./data-fetching.md#queries-read-outside-the-prefetching-page). |
 | `useIsMobile()` | `src/hooks/use-mobile.ts` | Live viewport check below the 768px breakpoint (`useSyncExternalStore`). `false` during SSR and hydration - prefer CSS breakpoints unless you need a real JS conditional. |
 | `useEntitySearch({ params, setParams })` | `src/hooks/use-entity-search.ts` | Debounced search input state that commits to a URL-backed `search` param and resets to page 1. Pair with `EntitySearch`. `setParams` may change identity every render (the commit runs through `useEffectEvent`), and the input follows the URL when `search` changes from elsewhere. |
 
@@ -96,6 +105,8 @@ Non-`ui/` components in `src/components/` - see [Frontend](./frontend.md) for th
 |---|---|
 | `ConfirmDialog` | Standard "Are you sure?" dialog for ordinary, low-stakes deletes. Never wire a delete straight to a click. |
 | `CriticalConfirmDialog` | Destructive/hard-to-reverse deletes - user must retype a confirmation string before confirming. |
+| `SectionLayout` | `src/components/section-layout.tsx`: a page with sub-sections (the settings). Side navigation when there is room, otherwise list and detail view. |
+| `PublicShell` | `src/components/public-shell.tsx`: layout for pages that work without an account (legal pages, pricing). |
 | `DashboardProvider` / `useDashboard()` | Server-resolved current user (`id`, `name`, `email`, `image`, `emailVerified`) and `polarEnabled`, provided by the `(dashboard)` layout (`src/components/dashboard-context.tsx`). Use it instead of `authClient.useSession()` or a billing-flag query in dashboard client components. |
 | `AppShell` | Dashboard layout shell: sidebar + mobile-only top bar with the menu button + `EmailVerificationBanner` + content area. Wraps every `(dashboard)` page. Takes `defaultOpen` (from the `sidebar_state` cookie, read in the layout). |
 | `AppSidebar` | Sidebar nav content rendered inside `AppShell`. |

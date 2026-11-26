@@ -1,6 +1,6 @@
 # Testing
 
-Unit tests run with [Vitest](https://vitest.dev). So far they only cover the log filters in `src/lib/logging/` (see [Logging](./logging.md#keeping-personal-data-and-secrets-out)). They are a starting point, not a full test suite.
+Unit tests run with [Vitest](https://vitest.dev). So far they only cover the log filters in `src/lib/logging/` (see [Logging](./logging.md#keeping-personal-data-and-secrets-out)) and the class merging of `cn()`. They are a starting point, not a full test suite.
 
 ## Running the tests
 

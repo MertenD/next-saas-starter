@@ -2,12 +2,9 @@ import { initTRPC, TRPCError } from "@trpc/server"
 import { headers } from "next/headers"
 import { cache } from "react"
 import superjson from "superjson"
-import { isAdminRole } from "@/config/constants"
-import {
-  getPolarCustomerState,
-  getSessionOnServer,
-  hasActiveSubscription,
-} from "@/lib/auth-utils"
+import { isPaidPlan } from "@/config/model/plan"
+import { isAdminRole } from "@/config/model/role"
+import { getEnforcedPlanId, getSessionOnServer } from "@/lib/auth-utils"
 import {
   getLogContext,
   runWithLogContext,
@@ -108,44 +105,23 @@ export const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
 })
 
 /**
- * Procedure builder that additionally requires an active Polar subscription
- * on top of {@link protectedProcedure}'s auth check. Throws `FORBIDDEN` when
- * the user has no active subscription. When Polar isn't configured, premium
- * access is granted unconditionally (local dev / mock mode) and
- * `ctx.customer` is `null`.
+ * Procedure builder that additionally requires a paid plan on top of
+ * {@link protectedProcedure}'s auth check. Throws `FORBIDDEN` on the free
+ * plan. The plan comes from `getEnforcedPlanId` (`src/lib/auth-utils.ts`),
+ * which also covers the mock mode without Polar and a failing Polar call.
+ * Attaches `ctx.planId`.
  */
 export const premiumProcedure = protectedProcedure.use(
   async ({ ctx, next }) => {
-    // A failing Polar API call is treated like "no subscription".
-    const customer = await getPolarCustomerState(ctx.auth.user.id).catch(
-      (error: unknown) => {
-        log.error(
-          { err: error },
-          "Could not load the Polar customer, premium access denied",
-        )
-        return undefined
-      },
-    )
+    const planId = await getEnforcedPlanId(ctx.auth.user.id)
 
-    // When Polar is not configured (`null`), grant premium access (local dev / mock mode)
-    if (customer === null) {
-      return next({ ctx: { ...ctx, customer: null } })
-    }
-
-    if (!customer) {
+    if (!isPaidPlan(planId)) {
       throw new TRPCError({
         code: "FORBIDDEN",
         message: "Active Subscription required",
       })
     }
 
-    if (!hasActiveSubscription(customer)) {
-      throw new TRPCError({
-        code: "FORBIDDEN",
-        message: "Active Subscription required",
-      })
-    }
-
-    return next({ ctx: { ...ctx, customer } })
+    return next({ ctx: { ...ctx, planId } })
   },
 )

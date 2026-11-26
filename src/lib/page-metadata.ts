@@ -16,7 +16,8 @@ export async function navTitle(
     | "booking"
     | "pagination"
     | "adminOverview"
-    | "adminUsers",
+    | "adminUsers"
+    | "pricing",
 ): Promise<Metadata> {
   const t = await getTranslations("sidebar.nav")
   return { title: t(key) }

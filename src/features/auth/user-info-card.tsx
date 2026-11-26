@@ -1,30 +1,22 @@
 "use client"
 
-import { CreditCardIcon, LogOutIcon, StarIcon } from "lucide-react"
+import { CreditCardIcon, LogOutIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { usePlausible } from "next-plausible"
-import { useState } from "react"
 import { useDashboard } from "@/components/dashboard-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useSignOut } from "@/features/auth/hooks/use-sign-out"
-import { useHasActiveSubscription } from "@/features/subscriptions/hooks/use-subscription"
-import { useResendVerificationEmail } from "@/features/user/hooks/use-resend-verification-email"
-import type { PlausibleEvents } from "@/lib/analytics"
-import { authClient } from "@/lib/auth-client"
+import { PlanBadge } from "@/features/subscriptions/components/plan-badge"
+import { UpgradeButton } from "@/features/subscriptions/components/upgrade-button"
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription"
 
 export default function UserInfoCard() {
   const signOut = useSignOut()
   const { user } = useDashboard()
   const t = useTranslations("auth.userInfo")
+  const { data: subscription, isPending } = useSubscription()
 
   const displayName = user.name.split("@")[0] ?? user.name
   const avatarImage = user.image ?? undefined
@@ -41,20 +33,32 @@ export default function UserInfoCard() {
           </Avatar>
           <div className="flex-1">
             <p className="text-sm font-semibold">{displayName}</p>
-            <p className="text-xs text-muted-foreground">{t("plan")}</p>
+            {subscription ? (
+              <PlanBadge planId={subscription.planId} />
+            ) : (
+              isPending && <Skeleton className="mt-1 h-4 w-12" />
+            )}
           </div>
         </div>
 
         <div className="space-y-1">
-          <UpgradeToProButton />
+          {subscription?.planId === "free" && (
+            <UpgradeButton
+              variant="ghost"
+              size="sm"
+              className="h-8 w-full justify-start gap-2 px-2 text-xs font-medium"
+            />
+          )}
           <Button
             variant="ghost"
             size="sm"
             className="h-8 w-full justify-start gap-2 px-2 text-xs font-medium"
-            onClick={() => authClient.customer.portal()}
+            asChild
           >
-            <CreditCardIcon className="h-4 w-4" />
-            {t("billingLabel")}
+            <Link href="/settings?tab=subscription">
+              <CreditCardIcon className="h-4 w-4" />
+              {t("billingLabel")}
+            </Link>
           </Button>
           <Button
             variant="ghost"
@@ -68,66 +72,5 @@ export default function UserInfoCard() {
         </div>
       </div>
     </div>
-  )
-}
-
-function UpgradeToProButton() {
-  const { hasActiveSubscription, isLoading } = useHasActiveSubscription()
-  const { user } = useDashboard()
-  const plausible = usePlausible<PlausibleEvents>()
-  const t = useTranslations("auth.userInfo")
-  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false)
-  const { mutate: resendVerification, isPending: isResending } =
-    useResendVerificationEmail()
-
-  if (isLoading || hasActiveSubscription) {
-    return null
-  }
-
-  function handleClick() {
-    if (!user.emailVerified) {
-      setVerifyDialogOpen(true)
-      return
-    }
-    plausible("Upgrade Clicked")
-    authClient.checkout({ slug: "pro" })
-  }
-
-  return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-8 w-full justify-start gap-2 px-2 text-xs font-medium"
-        onClick={handleClick}
-      >
-        <StarIcon className="h-4 w-4" />
-        {t("upgradeLabel")}
-      </Button>
-      <Dialog open={verifyDialogOpen} onOpenChange={setVerifyDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("verifyDialog.title")}</DialogTitle>
-            <DialogDescription>
-              {t("verifyDialog.description")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setVerifyDialogOpen(false)}
-            >
-              {t("verifyDialog.cancelButton")}
-            </Button>
-            <Button
-              disabled={isResending}
-              onClick={() => resendVerification(user.email)}
-            >
-              {t("verifyDialog.resendButton")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   )
 }

@@ -77,7 +77,7 @@ const PERSIST_MAX_AGE = 7 * 24 * 60 * 60 * 1000
  * cached data or query keys; restored caches with a different buster are
  * discarded.
  */
-const PERSIST_BUSTER = "v2"
+const PERSIST_BUSTER = "v3"
 
 /**
  * Removes the persisted (IndexedDB) query cache. Call together with

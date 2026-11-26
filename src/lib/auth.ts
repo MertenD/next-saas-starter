@@ -4,8 +4,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma"
 import { APIError } from "better-auth/api"
 import { admin } from "better-auth/plugins"
 import { adminAc, defaultRoles } from "better-auth/plugins/admin/access"
-import { ADMIN_ROLE, isOwnerRole, OWNER_ROLE } from "@/config/constants"
 import { env } from "@/config/env"
+import { ADMIN_ROLE, isOwnerRole, OWNER_ROLE } from "@/config/model/role"
+import { PRO_CHECKOUT_SLUG } from "@/config/plans"
 import { inngest } from "@/inngest/client"
 import { InngestEvents } from "@/inngest/functions"
 import { isOwnerEmail } from "@/lib/admin"
@@ -218,8 +219,10 @@ export const auth = betterAuth({
             use: [
               checkout({
                 // The product id comes from POLAR_PRODUCT_ID (polar.sh dashboard)
-                // biome-ignore lint/style/noNonNullAssertion: guaranteed non-null when isPolarEnabled is true
-                products: [{ productId: env.POLAR_PRODUCT_ID!, slug: "pro" }],
+                products: [
+                  // biome-ignore lint/style/noNonNullAssertion: guaranteed non-null when isPolarEnabled is true
+                  { productId: env.POLAR_PRODUCT_ID!, slug: PRO_CHECKOUT_SLUG },
+                ],
                 // biome-ignore lint/style/noNonNullAssertion: guaranteed non-null when isPolarEnabled is true
                 successUrl: env.POLAR_SUCCESS_URL!,
                 authenticatedUsersOnly: true,

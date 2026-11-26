@@ -6,7 +6,7 @@ import { useState, useTransition } from "react"
 import { setLocaleAction } from "@/app/actions/set-locale"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { SUPPORTED_LOCALES } from "@/config/constants"
+import { SUPPORTED_LOCALES } from "@/config/model/locale"
 import { authClient } from "@/lib/auth-client"
 
 /**

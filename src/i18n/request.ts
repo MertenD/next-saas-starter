@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import { getRequestConfig } from "next-intl/server"
-import { DEFAULT_LOCALE, isSupportedLocale } from "@/config/constants"
+import { DEFAULT_LOCALE } from "@/config/constants"
+import { isSupportedLocale } from "@/config/model/locale"
 
 /**
  * next-intl server config: resolves the active locale from the `ui-locale`

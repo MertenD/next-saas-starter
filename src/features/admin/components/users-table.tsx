@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { isAdminRole, isOwnerRole } from "@/config/constants"
+import { isAdminRole, isOwnerRole } from "@/config/model/role"
 import { UserActions } from "@/features/admin/components/user-actions"
 import { useAdminUsers } from "@/features/admin/hooks/use-admin-users"
 import { useAdminUsersParams } from "@/features/admin/hooks/use-admin-users-params"

@@ -1,7 +1,7 @@
 "use server"
 
 import { cookies } from "next/headers"
-import { isSupportedLocale } from "@/config/constants"
+import { isSupportedLocale } from "@/config/model/locale"
 
 /**
  * Persists the user's chosen locale in the `ui-locale` cookie, which

@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 type ChatInputProps = {
-  onSend: (text: string) => void
+  /** Sends the text. Return `false` to refuse it, the text then stays in the field. */
+  onSend: (text: string) => boolean
   onStop: () => void
   /** Called on ArrowUp in an empty field: start editing the last user message. */
   onEditLast: () => void
@@ -37,7 +38,7 @@ export function ChatInput({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || isLoading) return
-    onSend(input)
+    if (!onSend(input)) return
     setInput("")
     textareaRef.current?.focus()
   }

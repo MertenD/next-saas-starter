@@ -32,7 +32,7 @@ export default async function AppShell({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar />
-      <SidebarInset className="bg-background overflow-y-auto">
+      <SidebarInset className="min-w-0 bg-background">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 md:hidden">
           <SidebarTrigger className="size-10" />
           <span className="font-semibold text-sm">{tBrand("brand")}</span>

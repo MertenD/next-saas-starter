@@ -67,10 +67,11 @@ Both providers are wired conditionally in `src/lib/auth.ts` - a provider block i
 |---|---|---|---|
 | `POLAR_ACCESS_TOKEN` | No | - | From your Polar dashboard. |
 | `POLAR_PRODUCT_ID` | No | - | ID of the product users check out (the "pro" plan), from the product page in your Polar dashboard. |
-| `POLAR_SUCCESS_URL` | No | - | Redirect URL after a successful checkout (e.g. `http://localhost:3000/dashboard`). |
+| `POLAR_SUCCESS_URL` | No | - | Redirect URL after a successful checkout (e.g. `http://localhost:3000/settings?tab=subscription&checkout=success`). |
 | `POLAR_SERVER` | No | - | `sandbox` for testing, `production` for live. |
+| `BILLING_MOCK_PLAN` | No | `pro` | `free` or `pro`: the plan everyone has while Polar is not configured. Ignored with Polar. See [Plans and billing](./billing.md#trying-the-free-plan-without-polar). |
 
-All four must be set together - `src/lib/polar.ts` derives `isPolarEnabled = !!(POLAR_ACCESS_TOKEN && POLAR_SERVER && POLAR_SUCCESS_URL && POLAR_PRODUCT_ID)`. Leave all four unset to disable billing entirely: the Polar plugin is never registered with Better Auth, and `premiumProcedure` / `useHasActiveSubscription()` both grant everyone premium access as a local dev/mock mode. See [`auth-and-billing.md`](./auth-and-billing.md).
+All four must be set together - `src/lib/polar.ts` derives `isPolarEnabled = !!(POLAR_ACCESS_TOKEN && POLAR_SERVER && POLAR_SUCCESS_URL && POLAR_PRODUCT_ID)`. Leave all four unset to disable billing entirely: the Polar plugin is never registered with Better Auth, and everyone gets the plan in `BILLING_MOCK_PLAN` (default `pro`) as a local dev/mock mode. See [`auth-and-billing.md`](./auth-and-billing.md).
 
 ## Resend (email, optional)
 
@@ -85,7 +86,7 @@ Both must be set together - `src/lib/resend.ts` derives `isResendEnabled = !!(RE
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `LOG_LEVEL` | No | `info` in production, `debug` in development | Lowest level that is written: `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`. Allowed values and defaults are defined once, as a Zod schema in `src/config/log-level.ts`, which `src/config/env.ts` uses for validation. An empty value means the default. See [`logging.md`](./logging.md). |
+| `LOG_LEVEL` | No | `info` in production, `debug` in development | Lowest level that is written: `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`. Allowed values and defaults are defined once, as a Zod schema in `src/config/model/log-level.ts`, which `src/config/env.ts` uses for validation. An empty value means the default. See [`logging.md`](./logging.md). |
 
 ## Analytics (optional)
 

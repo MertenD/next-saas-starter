@@ -1,6 +1,6 @@
 import pino from "pino"
 import pretty from "pino-pretty"
-import { resolveLogLevel } from "@/config/log-level"
+import { resolveLogLevel } from "@/config/model/log-level"
 import { getLogContext } from "@/lib/logging/context"
 import { REDACTED_PATHS, serializeError } from "@/lib/logging/redaction"
 

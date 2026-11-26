@@ -5,11 +5,7 @@ import {
   updatePostSchema,
 } from "@/features/demo/posts/schema/post-schema"
 import prisma from "@/lib/db"
-import {
-  createTRPCRouter,
-  premiumProcedure,
-  protectedProcedure,
-} from "@/trpc/init"
+import { createTRPCRouter, protectedProcedure } from "@/trpc/init"
 
 /** Upper bound for `getMany`, so one user can never make the endpoint return an unbounded list. */
 const MAX_POSTS = 100
@@ -83,8 +79,7 @@ export const postsRouter = createTRPCRouter({
       }
     }),
 
-  // Example of a premium-gated procedure
-  bulkPublish: premiumProcedure.mutation(async ({ ctx }) => {
+  bulkPublish: protectedProcedure.mutation(async ({ ctx }) => {
     return prisma.post.updateMany({
       where: { userId: ctx.auth.user.id, published: false },
       data: { published: true },

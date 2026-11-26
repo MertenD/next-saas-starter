@@ -13,6 +13,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { PRO_REQUIRED_ERROR } from "@/config/model/plan"
 import {
   getMessageText,
   MessageRow,
@@ -52,6 +53,9 @@ function getErrorText(
   }
   if (error.message.includes(STREAM_INTERRUPTED_CODE)) {
     return t("streamInterruptedError")
+  }
+  if (error.message.includes(PRO_REQUIRED_ERROR)) {
+    return t("proRequiredError")
   }
   return t("genericError", { message: error.message })
 }

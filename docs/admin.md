@@ -4,7 +4,7 @@ Roles, an admin overview with user and revenue numbers, and user management (`/a
 
 ## Roles and access
 
-Every user has a `role`, stored on the `User` row (`USER_ROLES`, `isAdminRole()`, `isOwnerRole()` in `src/config/constants.ts`):
+Every user has a `role`, stored on the `User` row (`USER_ROLES`, `isAdminRole()`, `isOwnerRole()` in `src/config/model/role.ts`):
 
 | Role | Where it is managed | Can open `/admin` |
 |---|---|---|

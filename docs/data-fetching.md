@@ -202,7 +202,13 @@ export function ReportsList() {
 
 The last row breaks because the query is still pending when the server renders, so the server HTML contains the loading skeleton. The client, however, already received the streamed result and hydrates with data, so it renders the table instead of the skeleton: *"Hydration failed because the server rendered HTML didn't match the client."*
 
-### Which variant do I use?
+### Queries read outside the prefetching page
+
+The rules above assume that only the components inside the page's `HydrateClient` read a query. A query that the sidebar or the app shell reads as well is different: the server renders those without the page's data, but the browser can have it before it hydrates them (from the persisted query cache, or streamed from a prefetch). The result is a hydration mismatch that only shows up now and then, mostly in development.
+
+For such a query, do not prefetch it, and render it as pending until `useHydrated()` (`src/hooks/use-hydrated.ts`) returns `true`. Wrap that in the query's own hook, so no caller can forget it. Example: `useSubscription()`.
+
+## Which variant do I use?
 
 Ask in this order:
 

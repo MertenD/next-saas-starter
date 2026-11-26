@@ -109,6 +109,7 @@ Full docs live in [`docs/`](./docs/README.md) - readable as plain Markdown, or a
 - [Features](./docs/features.md) - existing demo features, adding a new one
 - [Database](./docs/database.md) - Prisma schema and migrations
 - [Auth & Billing](./docs/auth-and-billing.md) - Better Auth, OAuth, Polar, premium gating
+- [Plans & Billing UI](./docs/billing.md) - Free and Pro plan, pricing page, billing components
 - [Admin Area](./docs/admin.md) - owners, admins, overview numbers, user management
 - [GDPR (DSGVO)](./docs/gdpr.md) - privacy policy, data export, account deletion, going-live checklist
 - [Logging](./docs/logging.md) - structured logs, request ids, keeping personal data out

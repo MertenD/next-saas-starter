@@ -49,7 +49,7 @@ log.error({ err: error, userId }, "Could not create the invoice")
 | `debug` | Detail for development: successful procedure calls, Inngest job runs |
 | `trace` | Successful routine calls (Inngest sync, health check, session lookup), hidden unless you ask for them |
 
-Set the threshold with `LOG_LEVEL` (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`). The default is `info` in production and `debug` in development. Allowed values and defaults live in one Zod schema, `logLevelSchema` in `src/config/log-level.ts`. It is part of the env schema, so an invalid value stops the startup. The logger parses it on its own because it cannot import `env.ts`, which logs through the logger.
+Set the threshold with `LOG_LEVEL` (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`). The default is `info` in production and `debug` in development. Allowed values and defaults live in one Zod schema, `logLevelSchema` in `src/config/model/log-level.ts`. It is part of the env schema, so an invalid value stops the startup. The logger parses it on its own because it cannot import `env.ts`, which logs through the logger.
 
 ## Request ids
 

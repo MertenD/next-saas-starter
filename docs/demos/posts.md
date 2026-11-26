@@ -4,14 +4,14 @@
 
 ## What this demonstrates
 
-The canonical full CRUD reference implementation against a real Prisma-backed model - not mock data, unlike the customers demo. This is the module to actually copy when building your first real feature (see [Adding a new feature](../features.md#adding-a-new-feature)). It also holds the reference example of gating a tRPC procedure behind an active Polar subscription.
+The canonical full CRUD reference implementation against a real Prisma-backed model - not mock data, unlike the customers demo. This is the module to actually copy when building your first real feature (see [Adding a new feature](../features.md#adding-a-new-feature)).
 
 ## Key files
 
 | File | Role |
 |---|---|
 | `schema/post-schema.ts` | `createPostSchema`, `updatePostSchema` |
-| `server/router.ts` | Full CRUD router + one premium-gated procedure |
+| `server/router.ts` | Full CRUD router + one bulk procedure |
 | `hooks/use-posts.ts` | Query + mutation hooks, cache invalidation |
 | `components/posts-container.tsx` | All four UI states (loading/empty/error/content) |
 | `components/post-item.tsx` | Delete via `ConfirmDialog` |
@@ -34,10 +34,10 @@ The canonical full CRUD reference implementation against a real Prisma-backed mo
 
 4. **Delete confirmation.** `PostItem`'s delete button never deletes on click - it opens `ConfirmDialog`, wires the dialog's `isLoading` to the delete mutation's `isPending`, and closes the dialog from the mutation's `onSuccess`. This is the exact pattern documented in [Frontend - Confirm dialogs](../frontend.md#confirm-dialogs).
 
-5. **Premium gating, unwired on purpose.** `bulkPublish` is a `premiumProcedure` that flips every unpublished post owned by the current user to published:
+5. **Bulk action, unwired on purpose.** `bulkPublish` is a `protectedProcedure` that flips every unpublished post owned by the current user to published with one `updateMany`:
 
    ```ts
-   bulkPublish: premiumProcedure.mutation(async ({ ctx }) => {
+   bulkPublish: protectedProcedure.mutation(async ({ ctx }) => {
      return prisma.post.updateMany({
        where: { userId: ctx.auth.user.id, published: false },
        data: { published: true },
@@ -45,7 +45,7 @@ The canonical full CRUD reference implementation against a real Prisma-backed mo
    }),
    ```
 
-   There's deliberately no button for it in the UI - it exists purely as a copy-paste reference for gating a procedure behind an active subscription. Call it directly (e.g. from a tRPC panel) to see a `FORBIDDEN` error without an active subscription, or note it succeeds for everyone when Polar isn't configured at all (mock mode - see [Auth & Billing](../auth-and-billing.md)).
+   There's deliberately no button for it in the UI. To make something like this a Pro feature, build it on `premiumProcedure` instead (see [Plans and billing](../billing.md#gating-a-feature)).
 
 ## Try it
 
@@ -54,4 +54,4 @@ Open `/demo/posts`, create a post, then delete one and note the confirm dialog. 
 ## Related docs
 
 - [Features - Adding a new feature](../features.md#adding-a-new-feature) - this demo is the template that walkthrough is built from
-- [Auth & Billing - Premium feature gating](../auth-and-billing.md) - the `premiumProcedure` pattern used by `bulkPublish`
+- [Plans and billing](../billing.md#gating-a-feature) - how to make a procedure Pro only

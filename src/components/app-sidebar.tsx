@@ -30,7 +30,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { isAdminRole } from "@/config/constants"
+import { isAdminRole } from "@/config/model/role"
 import UserInfoCard from "@/features/auth/user-info-card"
 import { cn } from "@/lib/utils"
 

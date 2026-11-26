@@ -22,7 +22,7 @@ Authentication is [Better Auth](https://www.better-auth.com); billing is [Polar]
 - **Change password** (while logged in): the "Change password" form in `/settings` (Account tab) calls `authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: false })`.
 - **Emails**: `src/lib/mailer.ts` sends via Resend (`src/lib/resend.ts`) when `RESEND_API_KEY`/`EMAIL_FROM` are set; otherwise it logs the recipient/subject/link to the console instead, so these flows are testable in local dev with zero Resend setup. See [`environment-variables.md`](./environment-variables.md#resend-email-optional).
 - **Dashboard banner**: `src/components/email-verification-banner.tsx` reads the current user from the server-resolved dashboard context (`useDashboard()`, filled by the `(dashboard)` layout from the session, so there is no client-side session request and no flash) and renders a non-dismissible `Alert` with a resend button for any unverified user. It's mounted once in `src/components/app-shell.tsx` (inside `SidebarInset`, above `{children}`), so it appears on every `(dashboard)` route with no per-page wiring.
-- **Gated checkout**: `UpgradeToProButton` in `src/features/auth/user-info-card.tsx` checks `session.user.emailVerified` before calling `authClient.checkout()`. Unverified users get a `Dialog` explaining verification is required, with its own resend action, instead of opening Polar checkout - unverified accounts should never be able to pay (failed receipt delivery, weaker fraud/chargeback and account-recovery guarantees).
+- **Gated checkout**: `UpgradeButton` (`src/features/subscriptions/components/upgrade-button.tsx`), the one upgrade button of the app, checks `emailVerified` before starting the checkout. Unverified users get a `Dialog` explaining verification is required, with its own resend action, instead of opening Polar checkout - unverified accounts should never be able to pay (failed receipt delivery, weaker fraud/chargeback and account-recovery guarantees).
 
 `src/lib/auth-utils.ts` holds the server-side guards:
 
@@ -30,7 +30,7 @@ Authentication is [Better Auth](https://www.better-auth.com); billing is [Polar]
 |---|---|
 | `requireAuth()` | Redirects to `/login` if there's no session. Used in `(dashboard)/layout.tsx` **and as the first statement of every dashboard page**, see below. |
 | `requireUnauth()` | Redirects to `/` if there *is* a session. Used in `(auth)` pages so logged-in users can't see login/signup. |
-| `requireAuthAndPremium(redirectUrl)` | Like `requireAuth()`, plus checks for an active Polar subscription and redirects if absent - skipped entirely when Polar is unconfigured. |
+| `requireAuthAndPremium(redirectUrl)` | Like `requireAuth()`, plus redirects users on the free plan (default: to the subscription tab). The plan comes from `getEnforcedPlanId()`, see [Plans and billing](./billing.md#which-plan-does-a-user-have). |
 | `getSessionOnServer()` | Returns the session (or `null`) without redirecting. Wrapped in `React.cache()`, so all guards above share one lookup per request. |
 | `requirePremiumUserFromRequest(req)` | Same premium check as above, but throws a `401`/`403` `Response` instead of redirecting - for use in raw Next.js route handlers rather than Server Components. |
 
@@ -70,33 +70,34 @@ export const isPolarEnabled = !!(
 export const polarClient = isPolarEnabled ? new Polar({ ... }) : null
 ```
 
-Every place that checks subscription status (`premiumProcedure`, `requireAuthAndPremium`, `useHasActiveSubscription`) checks `isPolarEnabled` first and grants access to everyone when it's `false`. This means the premium-gated demos (e.g. `demo/posts`' `bulkPublish`) work with zero Polar setup - useful for developing without a Polar account, but remember to actually configure Polar before shipping anything that should be paywalled.
+When it is `false`, `getUserPlan()` gives everyone the plan in `BILLING_MOCK_PLAN`, by default `pro`. This means the Pro feature (the AI chat demo) works with zero Polar setup - useful for developing without a Polar account, but remember to actually configure Polar before shipping anything that should be paywalled.
 
 **Setup:**
 
 1. Create an account at [polar.sh](https://polar.sh)
 2. Create a product (e.g. "Pro Plan")
-3. Copy its **Product ID** into `POLAR_PRODUCT_ID` (used by `checkout({ products: [...] })` in `src/lib/auth.ts`)
-4. Set `POLAR_ACCESS_TOKEN`, `POLAR_SUCCESS_URL`, and `POLAR_SERVER` (`sandbox` while testing) in `.env`
+3. Copy its **Product ID** into `POLAR_PRODUCT_ID` (used by `checkout({ products: [...] })` in `src/lib/auth.ts`, the slug is `PRO_CHECKOUT_SLUG` in `src/config/plans.ts`)
+4. Set `POLAR_ACCESS_TOKEN`, `POLAR_SUCCESS_URL` (`.../settings?tab=subscription&checkout=success`) and `POLAR_SERVER` (`sandbox` while testing) in `.env`
+5. Set the price shown in the app (`src/config/plans.ts`) to the price of the product
 
-## Subscription settings tab
+## Plans and billing UI
 
-`/settings?tab=subscription` shows the current plan (Pro or Free), the renewal date and the matching action: "Upgrade to Pro" starts the Polar checkout (blocked with a hint while the email is unverified, like the sidebar button), "Manage billing" opens the Polar customer portal. When Polar is not configured the tab says that billing is disabled and every account has full access, instead of offering buttons that would fail. Component: `src/features/settings/components/subscription-settings.tsx`; texts: `settings.subscription` in `messages/*.json`.
+The two plans (Free, and Pro which adds the AI chat), the pricing page, the subscription settings and the reusable billing components are documented in [Plans and billing](./billing.md).
 
 ## Premium subscription flow
 
 1. User signs up → Better Auth creates the `User` row → `databaseHooks.user.create.after` creates a matching Polar customer.
-2. User upgrades → `authClient.checkout({ slug: "pro" })` opens the Polar checkout for the product registered under that slug.
-3. `premiumProcedure` (server) checks for an active subscription via `polarClient.customers.getStateExternal({ externalId: user.id })`.
-4. `useHasActiveSubscription()` (client, from `src/features/subscriptions/hooks/use-subscription.ts`) exposes the same check for UI gating - it reads the `polarEnabled` flag from the dashboard context (resolved on the server, no extra request), and short-circuits to "everyone is premium" when Polar isn't configured.
+2. User upgrades with `UpgradeButton` → Polar checkout for the product registered under the plan's slug → back to `POLAR_SUCCESS_URL`.
+3. Server: `getUserPlan()` reads the active subscriptions (`customers.getStateExternal({ externalId: user.id })`) and maps them to a plan.
+4. Client: `trpc.subscription.overview` delivers that plan; `useSubscription()` and `useHasActiveSubscription()` read it.
 
 ## Premium feature gating - usage
 
-Server-side (tRPC):
+Server-side (tRPC), for "any paid plan":
 
 ```typescript
 myPremiumEndpoint: premiumProcedure.mutation(async ({ ctx }) => {
-  // ctx.customer is the Polar customer state (or null in mock mode)
+  // ctx.planId is a paid plan
 })
 ```
 
@@ -104,12 +105,14 @@ Client-side:
 
 ```typescript
 import { useHasActiveSubscription } from "@/features/subscriptions/hooks/use-subscription"
-const { hasActiveSubscription } = useHasActiveSubscription()
+const { hasActiveSubscription } = useHasActiveSubscription() // undefined while unknown
 ```
 
-Trigger checkout:
+Upgrade call to action:
 
-```typescript
-import { authClient } from "@/lib/auth-client"
-authClient.checkout({ slug: "pro" })
+```tsx
+import { UpgradeButton } from "@/features/subscriptions/components/upgrade-button"
+<UpgradeButton />
 ```
+
+More in [Plans and billing](./billing.md#gating-a-feature).

@@ -66,6 +66,7 @@ Skip this to run without payments - see [`auth-and-billing.md`](./auth-and-billi
 2. Create a product (e.g. "Pro Plan")
 3. Copy your **Product ID** into `POLAR_PRODUCT_ID` in `.env`
 4. Set `POLAR_ACCESS_TOKEN`, `POLAR_SUCCESS_URL`, and `POLAR_SERVER=sandbox` in `.env`
+5. Adjust the price and feature list in `src/config/plans.ts`, see [Plans and billing](./billing.md)
 
 ## 6. Configure OAuth providers (optional)
 

@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server"
 import { headers } from "next/headers"
-import { isOwnerRole } from "@/config/constants"
+import { isOwnerRole } from "@/config/model/role"
 import {
   adminUserIdSchema,
   adminUsersQuerySchema,

@@ -4,6 +4,7 @@ import { demoRouter } from "@/features/demo/inngest/server/router"
 import { paginationRouter } from "@/features/demo/pagination/server/router"
 import { postsRouter } from "@/features/demo/posts/server/router"
 import { privacyRouter } from "@/features/privacy/server/router"
+import { subscriptionRouter } from "@/features/subscriptions/server/router"
 import { userRouter } from "@/features/user/server/router"
 import { createTRPCRouter } from "../init"
 
@@ -17,6 +18,7 @@ export const appRouter = createTRPCRouter({
   admin: adminRouter,
   posts: postsRouter,
   privacy: privacyRouter,
+  subscription: subscriptionRouter,
   user: userRouter,
   demo: demoRouter,
   pagination: paginationRouter,

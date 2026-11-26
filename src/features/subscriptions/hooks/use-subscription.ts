@@ -1,68 +1,63 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useDashboard } from "@/components/dashboard-context"
-import { authClient } from "@/lib/auth-client"
+import { isPaidPlan } from "@/config/model/plan"
+import { useHydrated } from "@/hooks/use-hydrated"
+import { useTRPC } from "@/trpc/client"
+
+/** How often the plan is re-checked after a checkout, and for how many checks. */
+const UPGRADE_POLL_MS = 3000
+const UPGRADE_MAX_CHECKS = 20
 
 /**
- * Polar customer state query, keyed by the signed-in user's id so a cached
- * (and IndexedDB-persisted) result can never be served to a different user.
- * The user id comes from the server-resolved dashboard context, so the query
- * can start immediately without waiting for a client-side session request.
+ * The signed-in user's plan and running subscription
+ * (`trpc.subscription.overview`). The one source for all billing UI, so the
+ * sidebar and the settings always agree. `waitForUpgrade` re-checks every few seconds (about a minute at most)
+ * while the plan is still `free`, for the return from a checkout.
+ *
+ * Always pending during hydration, and not prefetched by any page: it is read
+ * in the sidebar, which the server renders without data, while the browser may
+ * have some before it hydrates (persisted cache, data streamed by a
+ * prefetch). Rendering that would be a hydration mismatch.
  */
-function useCustomerStateQuery(enabled: boolean) {
-  const { user } = useDashboard()
-
-  return useQuery({
-    queryKey: ["subscription", user.id],
-    queryFn: async () => {
-      const { data } = await authClient.customer.state()
-      return data
-    },
-    enabled,
+export function useSubscription({ waitForUpgrade = false } = {}) {
+  const trpc = useTRPC()
+  const hydrated = useHydrated()
+  const query = useQuery({
+    ...trpc.subscription.overview.queryOptions(),
+    refetchInterval: (query) =>
+      waitForUpgrade &&
+      query.state.data?.planId === "free" &&
+      query.state.dataUpdateCount < UPGRADE_MAX_CHECKS
+        ? UPGRADE_POLL_MS
+        : false,
   })
+  const { refetch } = query
+
+  if (!hydrated) {
+    return { data: undefined, isPending: true, isError: false, refetch }
+  }
+  return {
+    data: query.data,
+    isPending: query.isPending,
+    isError: query.isError,
+    refetch,
+  }
 }
 
-/** Raw Polar customer state (subscriptions, entitlements, ...) for the signed-in user. Prefer {@link useHasActiveSubscription} for simple premium checks. */
-export const useSubscription = () => useCustomerStateQuery(true)
-
 /**
- * The standard client-side premium-gating hook: resolves whether the
- * signed-in user has an active Polar subscription. When Polar isn't
- * configured (`polarEnabled` in the dashboard context is false), every user
- * is treated as premium so demos/dev environments work without billing set
- * up - mirrors the server-side fallback in `premiumProcedure`
- * (`src/trpc/init.ts`) and `requireAuthAndPremium` (`src/lib/auth-utils.ts`).
- * Use this to conditionally render premium UI; use the server-side guards to
- * actually enforce access.
+ * The standard client-side premium check: whether the user is on a paid plan.
+ * Without Polar the server decides (everyone is `pro` unless
+ * `BILLING_MOCK_PLAN` says otherwise). `undefined` while loading or when
+ * billing cannot be reached. Use it to show or hide premium UI; access is
+ * enforced by the server guards.
  */
-export const useHasActiveSubscription = () => {
-  const { polarEnabled } = useDashboard()
-
-  const {
-    data: customerState,
-    isLoading,
-    ...rest
-  } = useCustomerStateQuery(polarEnabled)
-
-  // When Polar is not configured, all users are treated as premium (dev/mock mode)
-  if (!polarEnabled) {
-    return {
-      hasActiveSubscription: true,
-      subscription: undefined,
-      isLoading: false,
-      ...rest,
-    }
-  }
-
-  const hasActiveSubscription =
-    customerState?.activeSubscriptions &&
-    customerState.activeSubscriptions.length > 0
-
+export function useHasActiveSubscription() {
+  const { data, isPending, isError, refetch } = useSubscription()
   return {
-    hasActiveSubscription,
-    subscription: customerState?.activeSubscriptions?.[0],
-    isLoading,
-    ...rest,
+    hasActiveSubscription: data ? isPaidPlan(data.planId) : undefined,
+    isLoading: isPending,
+    isError,
+    refetch,
   }
 }

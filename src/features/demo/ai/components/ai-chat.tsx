@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { isPaidPlan, PRO_REQUIRED_ERROR } from "@/config/model/plan"
 import { ChatInput } from "@/features/demo/ai/components/chat-input"
 import { ChatMessages } from "@/features/demo/ai/components/chat-messages"
 import { useAiChat } from "@/features/demo/ai/hooks/use-ai-chat"
@@ -15,6 +16,8 @@ import {
   createChatSession,
   loadChatSession,
 } from "@/features/demo/ai/model/chat-session"
+import { UpgradeDialog } from "@/features/subscriptions/components/upgrade-dialog"
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription"
 
 /** One chat. Remounted (via `key`) for every new chat id; `useAiChat` then gets the `Chat` of that id. */
 function ChatSessionView({
@@ -40,6 +43,33 @@ function ChatSessionView({
   const inputRef = useRef<HTMLTextAreaElement>(null)
   // Id of the user message being edited inline (ArrowUp in the empty composer or the pencil button).
   const [editingId, setEditingId] = useState<string | null>(null)
+
+  // The AI chat is a Pro feature: on the free plan, everything that would ask
+  // the model opens the upgrade dialog instead. The server enforces it; while
+  // the plan is still unknown the request goes through and the server decides.
+  const { data: billing, refetch: refetchPlan } = useSubscription()
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
+  const needsUpgrade = billing !== undefined && !isPaidPlan(billing.planId)
+
+  /** Runs `action` on Pro. Returns `false` after opening the upgrade dialog instead. */
+  const askModel = (action: () => void) => {
+    if (needsUpgrade) {
+      setUpgradeOpen(true)
+      return false
+    }
+    action()
+    return true
+  }
+
+  // The server refused although the UI let the request through (plan not loaded
+  // yet, or cached from before it ended)
+  const refused = error?.message.includes(PRO_REQUIRED_ERROR) ?? false
+  // biome-ignore lint/correctness/useExhaustiveDependencies: react to a new refusal only, not to a new refetch function
+  useEffect(() => {
+    if (!refused) return
+    setUpgradeOpen(true)
+    refetchPlan()
+  }, [refused])
 
   const startEditLast = () => {
     const last = messages.findLast((m) => m.role === "user")
@@ -83,23 +113,27 @@ function ChatSessionView({
         onStartEdit={setEditingId}
         onCancelEdit={() => setEditingId(null)}
         onEdit={(messageId, text) => {
-          setEditingId(null)
-          edit(messageId, text)
+          // On the free plan the editor stays open, so the text is not lost
+          if (askModel(() => edit(messageId, text))) setEditingId(null)
         }}
-        onRegenerate={regenerate}
-        onRetry={retry}
+        onRegenerate={(messageId) => {
+          askModel(() => regenerate(messageId))
+        }}
+        onRetry={() => {
+          askModel(retry)
+        }}
         onSuggestion={(text) => {
-          sendMessage({ text })
-          inputRef.current?.focus()
+          if (askModel(() => sendMessage({ text }))) inputRef.current?.focus()
         }}
       />
       <ChatInput
-        onSend={(text) => sendMessage({ text })}
+        onSend={(text) => askModel(() => sendMessage({ text }))}
         onStop={stop}
         onEditLast={startEditLast}
         isLoading={isLoading}
         textareaRef={inputRef}
       />
+      <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
   )
 }

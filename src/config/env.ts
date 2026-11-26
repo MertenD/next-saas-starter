@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { logLevelSchema } from "@/config/log-level"
+import { logLevelSchema } from "@/config/model/log-level"
+import { PLAN_IDS } from "@/config/plans"
 import { logger } from "@/lib/logging/logger"
 
 /**
@@ -34,7 +35,7 @@ const envSchema = z
     INNGEST_EVENT_KEY: z.string().optional(),
     INNGEST_SIGNING_KEY: z.string().optional(),
 
-    // Logging (optional, allowed values and defaults: src/config/log-level.ts)
+    // Logging (optional, allowed values and defaults: src/config/model/log-level.ts)
     LOG_LEVEL: logLevelSchema,
 
     // Comma-separated emails that become owner once their address is verified
@@ -52,6 +53,12 @@ const envSchema = z
     POLAR_SUCCESS_URL: z.string().optional(),
     POLAR_PRODUCT_ID: z.string().optional(),
     POLAR_SERVER: z.enum(["sandbox", "production"]).optional(),
+
+    // Plan every user has while Polar is not configured (ignored otherwise).
+    // "free" lets you try the premium gating without a Polar account
+    BILLING_MOCK_PLAN: z
+      .preprocess((value) => value || undefined, z.enum(PLAN_IDS).optional())
+      .transform((value) => value ?? "pro"),
 
     // Resend (optional - leave unset to log emails to the console instead of sending them)
     RESEND_API_KEY: z.string().optional(),

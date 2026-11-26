@@ -100,7 +100,7 @@ If the compiler ever miscompiles a component, add the `"use no memo"` directive 
 
 ## Internationalization (next-intl)
 
-- The supported locales are defined once, in `SUPPORTED_LOCALES` (`src/config/constants.ts`), together with `DEFAULT_LOCALE` and the `isSupportedLocale()` guard. The server config, the cookie action and the language switcher all use it.
+- The supported locales are defined once, in `SUPPORTED_LOCALES` (`src/config/model/locale.ts`), together with the `isSupportedLocale()` guard; `DEFAULT_LOCALE` is set in `src/config/constants.ts`. The server config, the cookie action and the language switcher all use it.
 - Format dates, times and numbers with `useFormatter()` (client) or `getFormatter()` (server) from next-intl, never with `toLocaleDateString()`, `Intl.*("en-US")` or other hardcoded locales: they follow the active locale and avoid server/client mismatches. Keep timestamps as `Date` in state and format them at render time.
 - Settings and list views show load errors with the shared `ErrorView` (`src/components/entity-components.tsx`), not with hand-built cards.
 

@@ -75,7 +75,7 @@ const plausible = usePlausible<PlausibleEvents>();
 plausible("My New Event", { props: { plan: "pro" } });
 ```
 
-The template already tracks `Sign Up` (`register-form.tsx`), `Login` (`login-form.tsx`), and `Upgrade Clicked` (`user-info-card.tsx`) as working examples.
+The template already tracks `Sign Up` (`register-form.tsx`), `Login` (`login-form.tsx`), and `Upgrade Clicked` (`use-billing-actions.ts`) as working examples.
 
 ## Error tracking (Sentry)
 

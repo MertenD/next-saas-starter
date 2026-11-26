@@ -109,7 +109,7 @@ If you expose the Inngest container's Realtime endpoint through the same proxy, 
 - [ ] Log rotation and retention configured, `LOG_LEVEL` not left at `debug` (see [Logs](#logs))
 - [ ] `BETTER_AUTH_URL` set to your production domain
 - [ ] OAuth redirect URIs updated in Google / GitHub developer consoles
-- [ ] Polar product ID replaced in `src/lib/auth.ts`
+- [ ] `POLAR_PRODUCT_ID` set to the production product, the price in `src/config/plans.ts` matches it
 - [ ] `NEXT_PUBLIC_INNGEST_BASE_URL` points at a URL the browser can actually reach (not a Docker-internal hostname)
 - [ ] If using Sentry: `NEXT_PUBLIC_SENTRY_DSN` (and the source map vars) passed as build args, not just runtime env
 - [ ] Security headers (`next.config.ts`) are conservative on purpose (no `script-src`). If you need a full Content-Security-Policy, add per-request nonces through a proxy - a static `script-src` breaks Next.js' inline scripts

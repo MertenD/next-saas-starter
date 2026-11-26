@@ -12,6 +12,7 @@ Full documentation for this Next.js SaaS starter template. Start with [Getting S
 | [Data Fetching](./data-fetching.md) | Step-by-step: client-side `useQuery`/`useMutation`, server-side `prefetch()` + hydration, and the direct `caller`. |
 | [Database](./database.md) | Prisma schema, models, and the migration workflow. |
 | [Auth & Billing](./auth-and-billing.md) | Better Auth configuration, OAuth setup, Polar billing, premium feature gating. |
+| [Plans & Billing UI](./billing.md) | The Free and Pro plan, feature gating, pricing page, reusable billing components. |
 | [Admin Area](./admin.md) | Roles, owners (`OWNER_EMAILS`) and admins, the overview with user and revenue numbers, user management, and what ban/delete do to Polar subscriptions. |
 | [GDPR (DSGVO)](./gdpr.md) | What the template does for data protection (privacy policy, data export, account deletion, sessions, retention), the data inventory, processors, and the checklist for going live. |
 | [Background Jobs](./background-jobs.md) | Inngest concepts, existing jobs, adding new jobs, Realtime subscriptions. |
@@ -32,7 +33,7 @@ Each demo under `/demo/*` exists to show off one specific technique - not just "
 | [Booking Wizard](./demos/booking.md) | Multi-step client state (Zustand + sessionStorage) decoupled from the server, plus real error/retry handling. |
 | [Background Jobs](./demos/inngest.md) | Durable multi-step jobs with live status via Inngest Realtime - no polling. |
 | [Pagination](./demos/pagination.md) | Fully server-driven pagination/search/filter/sort with URL state via nuqs and server prefetching, built from reusable entity components. |
-| [Posts CRUD](./demos/posts.md) | The canonical reference implementation to copy for a real feature, plus premium-gated procedures. |
+| [Posts CRUD](./demos/posts.md) | The canonical reference implementation to copy for a real feature. |
 
 ## Make It Yours
 

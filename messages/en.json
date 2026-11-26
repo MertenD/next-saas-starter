@@ -36,7 +36,8 @@
       "booking": "Booking",
       "pagination": "Pagination",
       "adminOverview": "Overview",
-      "adminUsers": "Users"
+      "adminUsers": "Users",
+      "pricing": "Pricing"
     }
   },
   "auth": {
@@ -114,16 +115,8 @@
       }
     },
     "userInfo": {
-      "upgradeLabel": "Upgrade to Pro",
       "billingLabel": "Billing",
-      "logoutLabel": "Sign out",
-      "plan": "Free plan",
-      "verifyDialog": {
-        "title": "Verify your email to upgrade",
-        "description": "You need to verify your email address before you can upgrade to Pro. Resend the verification email if you can't find it.",
-        "resendButton": "Resend verification email",
-        "cancelButton": "Cancel"
-      }
+      "logoutLabel": "Sign out"
     }
   },
   "dashboard": {
@@ -180,12 +173,6 @@
   },
   "settings": {
     "title": "Settings",
-    "tabs": {
-      "account": "Account",
-      "subscription": "Subscription",
-      "privacy": "Privacy",
-      "general": "General"
-    },
     "account": {
       "profile": {
         "title": "Profile",
@@ -231,22 +218,6 @@
       "dark": "Dark",
       "system": "System"
     },
-    "subscription": {
-      "title": "Subscription",
-      "description": "Manage your plan and billing.",
-      "proBadge": "Pro",
-      "freeBadge": "Free plan",
-      "active": "Active",
-      "renewsOn": "Renews on {date}",
-      "upgradeHint": "Upgrade to Pro to unlock all features.",
-      "upgradeButton": "Upgrade to Pro",
-      "manageBilling": "Manage billing",
-      "verifyEmailFirst": "Please verify your email address before upgrading.",
-      "billingDisabled": "Billing is not configured for this deployment, so every account has full access.",
-      "error": {
-        "title": "Failed to load subscription"
-      }
-    },
     "privacy": {
       "policyLink": "Read the privacy policy",
       "export": {
@@ -290,6 +261,24 @@
         "label": "Interface Language",
         "en": "English",
         "de": "German"
+      }
+    },
+    "sections": {
+      "account": {
+        "label": "Account",
+        "description": "Profile, email address and password"
+      },
+      "subscription": {
+        "label": "Subscription",
+        "description": "Your plan and billing"
+      },
+      "privacy": {
+        "label": "Privacy",
+        "description": "Sessions, data export and account deletion"
+      },
+      "general": {
+        "label": "General",
+        "description": "Language of the app"
       }
     }
   },
@@ -408,7 +397,8 @@
       "scrollToBottom": "Scroll to latest message",
       "suggestion1": "Explain resumable streams in simple terms",
       "suggestion2": "Write a TypeScript function that debounces another function",
-      "suggestion3": "Give me a short checklist for launching a SaaS product"
+      "suggestion3": "Give me a short checklist for launching a SaaS product",
+      "proRequiredError": "The AI chat is part of the Pro plan."
     },
     "inngest": {
       "heading": "Background Jobs - Inngest",
@@ -479,7 +469,11 @@
         "createdAt": "Registered",
         "actions": "Actions"
       },
-      "role": { "user": "User", "admin": "Admin", "owner": "Owner" },
+      "role": {
+        "user": "User",
+        "admin": "Admin",
+        "owner": "Owner"
+      },
       "status": {
         "verified": "Verified",
         "unverified": "Unverified",
@@ -615,5 +609,65 @@
     "errorDescription": "The data could not be loaded. Please try again.",
     "retry": "Try again",
     "emptyTitle": "Nothing here yet"
+  },
+  "billing": {
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Everything you need to try the app."
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Everything in Free, plus the AI chat."
+      }
+    },
+    "features": {
+      "basics": "The basic features of the app",
+      "everythingInFree": "Everything in Free",
+      "aiChat": "AI chat"
+    },
+    "currentPlan": {
+      "title": "Your plan",
+      "billingDisabled": "Billing is not configured for this deployment, so there is nothing to buy.",
+      "price": "{price} per {interval, select, day {day} week {week} month {month} year {year} other {{interval}}}",
+      "trial": "trial",
+      "renewsOn": "Renews on {date}",
+      "endsOn": "Canceled. Your plan stays active until {date}."
+    },
+    "pricing": {
+      "title": "Plans and pricing",
+      "description": "Start for free and upgrade when you need more.",
+      "perInterval": "per {interval, select, month {month} year {year} other {{interval}}}",
+      "current": "Your plan",
+      "recommended": "Recommended"
+    },
+    "actions": {
+      "upgrade": "Upgrade to {plan}",
+      "manageBilling": "Manage billing",
+      "getStarted": "Get started",
+      "managePlan": "Manage your plan"
+    },
+    "verifyDialog": {
+      "title": "Verify your email to upgrade",
+      "description": "You need to verify your email address before you can upgrade. Resend the verification email if you can't find it.",
+      "resendButton": "Resend verification email",
+      "cancelButton": "Cancel"
+    },
+    "checkout": {
+      "pendingTitle": "Activating your subscription",
+      "pendingDescription": "Thank you! This can take a minute. If your plan does not change, reload the page.",
+      "activeTitle": "Your subscription is active",
+      "activeDescription": "Thank you! All Pro features are unlocked."
+    },
+    "errors": {
+      "load": "Your billing information could not be loaded. Please try again.",
+      "checkout": "The checkout could not be started. Please try again.",
+      "portal": "The billing portal could not be opened. Please try again."
+    },
+    "upgradeDialog": {
+      "title": "Upgrade to Pro",
+      "description": "The AI chat is part of the Pro plan.",
+      "cancelButton": "Not now"
+    }
   }
 }

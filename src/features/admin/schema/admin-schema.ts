@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { ASSIGNABLE_ROLES, PAGINATION } from "@/config/constants"
+import { PAGINATION } from "@/config/constants"
+import { ASSIGNABLE_ROLES } from "@/config/model/role"
 
 export const adminUsersQuerySchema = z.object({
   page: z.number().min(1).default(PAGINATION.DEFAULT_PAGE),

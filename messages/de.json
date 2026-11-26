@@ -36,7 +36,8 @@
       "booking": "Buchung",
       "pagination": "Paginierung",
       "adminOverview": "Übersicht",
-      "adminUsers": "Nutzer"
+      "adminUsers": "Nutzer",
+      "pricing": "Preise"
     }
   },
   "auth": {
@@ -114,16 +115,8 @@
       }
     },
     "userInfo": {
-      "upgradeLabel": "Auf Pro upgraden",
       "billingLabel": "Abrechnung",
-      "logoutLabel": "Abmelden",
-      "plan": "Kostenloser Plan",
-      "verifyDialog": {
-        "title": "Bestätige deine E-Mail für das Upgrade",
-        "description": "Du musst deine E-Mail-Adresse bestätigen, bevor du auf Pro upgraden kannst. Sende die Bestätigungs-E-Mail erneut, falls du sie nicht findest.",
-        "resendButton": "Bestätigungs-E-Mail erneut senden",
-        "cancelButton": "Abbrechen"
-      }
+      "logoutLabel": "Abmelden"
     }
   },
   "dashboard": {
@@ -180,12 +173,6 @@
   },
   "settings": {
     "title": "Einstellungen",
-    "tabs": {
-      "account": "Konto",
-      "subscription": "Abo",
-      "privacy": "Datenschutz",
-      "general": "Allgemein"
-    },
     "account": {
       "profile": {
         "title": "Profil",
@@ -231,22 +218,6 @@
       "dark": "Dunkel",
       "system": "System"
     },
-    "subscription": {
-      "title": "Abonnement",
-      "description": "Verwalte deinen Tarif und deine Abrechnung.",
-      "proBadge": "Pro",
-      "freeBadge": "Kostenloser Tarif",
-      "active": "Aktiv",
-      "renewsOn": "Verlängert sich am {date}",
-      "upgradeHint": "Wechsle zu Pro, um alle Funktionen freizuschalten.",
-      "upgradeButton": "Auf Pro upgraden",
-      "manageBilling": "Abrechnung verwalten",
-      "verifyEmailFirst": "Bitte bestätige zuerst deine E-Mail-Adresse, bevor du upgradest.",
-      "billingDisabled": "Abrechnung ist für diese Installation nicht konfiguriert, daher hat jedes Konto vollen Zugriff.",
-      "error": {
-        "title": "Abonnement konnte nicht geladen werden"
-      }
-    },
     "privacy": {
       "policyLink": "Datenschutzerklärung lesen",
       "export": {
@@ -290,6 +261,24 @@
         "label": "Sprache der Benutzeroberfläche",
         "en": "Englisch",
         "de": "Deutsch"
+      }
+    },
+    "sections": {
+      "account": {
+        "label": "Konto",
+        "description": "Profil, E-Mail-Adresse und Passwort"
+      },
+      "subscription": {
+        "label": "Abo",
+        "description": "Dein Plan und Abrechnung"
+      },
+      "privacy": {
+        "label": "Datenschutz",
+        "description": "Sitzungen, Datenexport und Konto löschen"
+      },
+      "general": {
+        "label": "Allgemein",
+        "description": "Sprache der App"
       }
     }
   },
@@ -408,7 +397,8 @@
       "scrollToBottom": "Zur neuesten Nachricht scrollen",
       "suggestion1": "Erkläre fortsetzbare Streams in einfachen Worten",
       "suggestion2": "Schreibe eine TypeScript-Funktion, die eine andere Funktion entprellt (debounce)",
-      "suggestion3": "Gib mir eine kurze Checkliste für den Launch eines SaaS-Produkts"
+      "suggestion3": "Gib mir eine kurze Checkliste für den Launch eines SaaS-Produkts",
+      "proRequiredError": "Der KI-Chat ist Teil des Pro-Plans."
     },
     "inngest": {
       "heading": "Hintergrundjobs - Inngest",
@@ -479,7 +469,11 @@
         "createdAt": "Registriert",
         "actions": "Aktionen"
       },
-      "role": { "user": "Nutzer", "admin": "Admin", "owner": "Owner" },
+      "role": {
+        "user": "Nutzer",
+        "admin": "Admin",
+        "owner": "Owner"
+      },
       "status": {
         "verified": "Verifiziert",
         "unverified": "Nicht verifiziert",
@@ -615,5 +609,65 @@
     "errorDescription": "Die Daten konnten nicht geladen werden. Bitte versuche es erneut.",
     "retry": "Erneut versuchen",
     "emptyTitle": "Noch nichts vorhanden"
+  },
+  "billing": {
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Alles, um die App auszuprobieren."
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Alles aus Free und dazu der KI-Chat."
+      }
+    },
+    "features": {
+      "basics": "Die Grundfunktionen der App",
+      "everythingInFree": "Alles aus Free",
+      "aiChat": "KI-Chat"
+    },
+    "currentPlan": {
+      "title": "Dein Plan",
+      "billingDisabled": "Für diese Installation ist keine Abrechnung eingerichtet, es gibt also nichts zu kaufen.",
+      "price": "{price} pro {interval, select, day {Tag} week {Woche} month {Monat} year {Jahr} other {{interval}}}",
+      "trial": "Testphase",
+      "renewsOn": "Verlängert sich am {date}",
+      "endsOn": "Gekündigt. Dein Plan bleibt bis zum {date} aktiv."
+    },
+    "pricing": {
+      "title": "Pläne und Preise",
+      "description": "Starte kostenlos und upgrade, wenn du mehr brauchst.",
+      "perInterval": "pro {interval, select, month {Monat} year {Jahr} other {{interval}}}",
+      "current": "Dein Plan",
+      "recommended": "Empfohlen"
+    },
+    "actions": {
+      "upgrade": "Auf {plan} upgraden",
+      "manageBilling": "Abrechnung verwalten",
+      "getStarted": "Loslegen",
+      "managePlan": "Plan verwalten"
+    },
+    "verifyDialog": {
+      "title": "Bestätige deine E-Mail-Adresse",
+      "description": "Vor einem Upgrade musst du deine E-Mail-Adresse bestätigen. Fordere die Bestätigungs-Mail erneut an, falls du sie nicht findest.",
+      "resendButton": "Bestätigungs-Mail erneut senden",
+      "cancelButton": "Abbrechen"
+    },
+    "checkout": {
+      "pendingTitle": "Dein Abo wird aktiviert",
+      "pendingDescription": "Danke! Das kann eine Minute dauern. Lade die Seite neu, falls sich dein Plan nicht ändert.",
+      "activeTitle": "Dein Abo ist aktiv",
+      "activeDescription": "Danke! Alle Pro-Funktionen sind freigeschaltet."
+    },
+    "errors": {
+      "load": "Deine Abrechnungsdaten konnten nicht geladen werden. Bitte versuche es erneut.",
+      "checkout": "Der Checkout konnte nicht gestartet werden. Bitte versuche es erneut.",
+      "portal": "Das Abrechnungsportal konnte nicht geöffnet werden. Bitte versuche es erneut."
+    },
+    "upgradeDialog": {
+      "title": "Auf Pro upgraden",
+      "description": "Der KI-Chat ist Teil des Pro-Plans.",
+      "cancelButton": "Jetzt nicht"
+    }
   }
 }

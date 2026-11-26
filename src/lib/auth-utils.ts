@@ -2,9 +2,15 @@ import type { Session, User } from "better-auth"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { cache } from "react"
-import { isAdminRole } from "@/config/constants"
+import { env } from "@/config/env"
+import { isPaidPlan, type PlanId } from "@/config/model/plan"
+import { isAdminRole } from "@/config/model/role"
 import { auth } from "@/lib/auth"
+import { createLogger } from "@/lib/logging/logger"
 import { isPolarEnabled, polarClient } from "@/lib/polar"
+import { isPolarNotFound } from "@/lib/user-data"
+
+const log = createLogger("billing")
 
 /**
  * Reads the current session without redirecting; returns `null` when
@@ -30,14 +36,76 @@ export const getPolarCustomerState = cache(async (userId: string) => {
   return polarClient.customers.getStateExternal({ externalId: userId })
 })
 
-/** The customer state returned by {@link getPolarCustomerState} when Polar is configured. */
-export type PolarCustomerState = NonNullable<
-  Awaited<ReturnType<typeof getPolarCustomerState>>
->
+/** The running subscription behind a paid plan, as the billing UI shows it. */
+export type ActiveSubscription = {
+  /** What Polar charges per interval, in cents. */
+  amount: number
+  currency: string
+  interval: string
+  currentPeriodEnd: Date | null
+  /** The user canceled: the plan stays until `currentPeriodEnd` and does not renew. */
+  cancelAtPeriodEnd: boolean
+  isTrial: boolean
+}
 
-/** Whether a Polar customer state has at least one active subscription. */
-export function hasActiveSubscription(customer: PolarCustomerState) {
-  return (customer.activeSubscriptions?.length ?? 0) > 0
+/**
+ * The plan of a user, the single server-side answer to "what may this user
+ * do?". Request-cached. Used by the billing UI and, through
+ * {@link getEnforcedPlanId}, by every premium guard.
+ *
+ * - Polar not configured: everyone gets `BILLING_MOCK_PLAN` (default `pro`,
+ *   local dev / mock mode; `free` lets you try the free plan without Polar).
+ * - An active Polar subscription: `pro`. Otherwise (also without a Polar
+ *   customer): `free`.
+ * - A failing Polar call is thrown.
+ */
+export const getUserPlan = cache(
+  async (
+    userId: string,
+  ): Promise<{ planId: PlanId; subscription: ActiveSubscription | null }> => {
+    if (!isPolarEnabled) {
+      return { planId: env.BILLING_MOCK_PLAN, subscription: null }
+    }
+
+    const customer = await getPolarCustomerState(userId).catch(
+      (error: unknown) => {
+        if (isPolarNotFound(error)) return null
+        throw error
+      },
+    )
+    const current = customer?.activeSubscriptions[0]
+
+    return {
+      planId: current ? "pro" : "free",
+      subscription: current
+        ? {
+            amount: current.amount,
+            currency: current.currency,
+            interval: current.recurringInterval,
+            currentPeriodEnd: current.currentPeriodEnd,
+            cancelAtPeriodEnd: current.cancelAtPeriodEnd,
+            isTrial: current.status === "trialing",
+          }
+        : null,
+    }
+  },
+)
+
+/**
+ * The plan to enforce access with. Like {@link getUserPlan}, but a failing
+ * Polar call counts as `free`: paid features are never given away because
+ * billing cannot be checked.
+ */
+export async function getEnforcedPlanId(userId: string): Promise<PlanId> {
+  try {
+    return (await getUserPlan(userId)).planId
+  } catch (error) {
+    log.error(
+      { err: error, userId },
+      "Could not load the plan, using the free plan",
+    )
+    return "free"
+  }
 }
 
 /**
@@ -57,26 +125,21 @@ export const requireAuth = async () => {
 }
 
 /**
- * Server-side guard that additionally requires an active Polar subscription.
- * Redirects to `/login` when unauthenticated, or to `nonPremiumRedirectUrl`
- * (default `/`) when the user has no active subscription. When Polar isn't
- * configured (`isPolarEnabled` is false), the subscription check is skipped
- * so local/dev environments without billing set up still work.
+ * Server-side guard that additionally requires a paid plan. Redirects to
+ * `/login` when unauthenticated, or to `nonPremiumRedirectUrl` (default: the
+ * subscription tab, where the user can upgrade) on the free plan. See
+ * {@link getUserPlan} for the behavior without Polar.
  */
-export const requireAuthAndPremium = async (nonPremiumRedirectUrl = "/") => {
+export const requireAuthAndPremium = async (
+  nonPremiumRedirectUrl = "/settings?tab=subscription",
+) => {
   const session = await getSessionOnServer()
 
   if (!session) {
     redirect("/login")
   }
 
-  // When Polar is not configured, skip the subscription check (dev/mock mode)
-  const customer = await getPolarCustomerState(session.user.id)
-  if (!customer) {
-    return session
-  }
-
-  if (!hasActiveSubscription(customer)) {
+  if (!isPaidPlan(await getEnforcedPlanId(session.user.id))) {
     redirect(nonPremiumRedirectUrl)
   }
 
@@ -130,13 +193,7 @@ export async function requirePremiumUserFromRequest(_req: Request): Promise<{
     throw new Response("Unauthorized", { status: 401 })
   }
 
-  // When Polar is not configured, skip the subscription check (dev/mock mode)
-  const customer = await getPolarCustomerState(session.user.id)
-  if (!customer) {
-    return session
-  }
-
-  if (!hasActiveSubscription(customer)) {
+  if (!isPaidPlan(await getEnforcedPlanId(session.user.id))) {
     throw new Response("Premium required", { status: 403 })
   }
 

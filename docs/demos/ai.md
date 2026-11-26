@@ -85,12 +85,17 @@ While an answer is generating, the send button turns into a stop button (like Ch
 
 Assistant messages are rendered with `MarkdownContent` (`src/components/markdown-content.tsx`) so lists, code blocks and tables from the model show up formatted, and `AI_SYSTEM_PROMPT` (`model/ai-chat.ts`) asks the model to use Markdown. User messages stay plain text. Fenced code blocks are syntax-highlighted with `rehype-highlight` (token colors live in `globals.css`, built only from existing design tokens) and have a language label and a copy button. Partial Markdown while streaming (for example an unclosed code fence) renders as plain text until the closing token arrives.
 
+## Pro only
+
+The chat is what the Pro plan adds. `POST /api/chat` answers `403` on the free plan, and the UI opens the upgrade modal when a free user tries to send, regenerate, edit or retry. See [Plans and billing](../billing.md#the-pro-feature-ai-chat).
+
 ## Try it
 
 Open `/demo/ai`, send a message, and refresh the page while it's still streaming - the response keeps going instead of restarting or disappearing.
 
 ## Requirements
 
+- The Pro plan. Without Polar everyone has it, unless `BILLING_MOCK_PLAN=free`.
 - `OPENROUTER_API_KEY` - without it, the page shows a warning card (checked server-side via `env.OPENROUTER_API_KEY`) instead of rendering the chat and failing at request time.
 - `REDIS_URL` reachable - the resumable-stream backing store needs it, on top of the OpenRouter key.
 

@@ -15,7 +15,7 @@
 
 ## 2. Remove the demo features
 
-Everything under `/demo/*` exists to demonstrate a technique (see [Features](./features.md)) - none of it is meant to ship. Delete what you don't need, feature by feature, rather than all at once, since `demo/posts` in particular is the pattern to copy for your first real feature (full CRUD, ownership checks, all four UI states, delete confirmation, `premiumProcedure` usage) - see [Features](./features.md#demoposts---canonical-crud-reference). A reasonable order:
+Everything under `/demo/*` exists to demonstrate a technique (see [Features](./features.md)) - none of it is meant to ship. Delete what you don't need, feature by feature, rather than all at once, since `demo/posts` in particular is the pattern to copy for your first real feature (full CRUD, ownership checks, all four UI states, delete confirmation) - see [Features](./features.md#demoposts---canonical-crud-reference). A reasonable order:
 
 0. For `demo/pagination`: the entity components (`src/components/entity-components.tsx`, `src/hooks/use-entity-search.ts`) are reusable beyond the demo - keep them (and the `entity` i18n namespace) and only delete the feature module, page, router entry and docs page.
 1. **Delete the feature module(s):** `src/features/demo/<name>/`.
@@ -46,6 +46,7 @@ Every integration in this template is opt-in and degrades gracefully when unconf
 
 - `BETTER_AUTH_SECRET` is a freshly generated secret (`openssl rand -base64 32`), not the one from `.env.example`.
 - `BETTER_AUTH_URL` and `POLAR_SUCCESS_URL` point at your real domain, not `localhost`.
+- The plans in `src/config/plans.ts` (price, features) are yours, not the placeholders, and match your Polar product.
 - `OWNER_EMAILS` lists the real owner addresses (or is empty if nobody should be owner yet), not a test address.
 - `DATABASE_URL` / `REDIS_URL` point at your production instances, not the Docker Compose defaults.
 

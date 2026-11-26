@@ -1,7 +1,8 @@
 import { env } from "@/config/env"
+import { isPaidPlan, PRO_REQUIRED_ERROR } from "@/config/model/plan"
 import { chatRequestSchema } from "@/features/demo/ai/schema/ai-chat-schema"
 import { startChatStream } from "@/features/demo/ai/server/chat"
-import { getSessionOnServer } from "@/lib/auth-utils"
+import { getEnforcedPlanId, getSessionOnServer } from "@/lib/auth-utils"
 import { setLogUserId } from "@/lib/logging/context"
 import { withRequestLogging } from "@/lib/logging/request-logging"
 
@@ -13,6 +14,12 @@ export const POST = withRequestLogging(async (req: Request) => {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
   setLogUserId(session.user.id)
+
+  // The AI chat is the Pro feature. Every request here starts a paid model call
+  // (also regenerate, edit and retry). Resuming a running answer is not gated.
+  if (!isPaidPlan(await getEnforcedPlanId(session.user.id))) {
+    return Response.json({ error: PRO_REQUIRED_ERROR }, { status: 403 })
+  }
 
   if (!env.OPENROUTER_API_KEY) {
     return Response.json(
