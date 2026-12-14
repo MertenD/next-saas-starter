@@ -24,6 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { PASSWORD_MIN_LENGTH } from "@/config/model/password"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { authClient } from "@/lib/auth-client"
 
@@ -39,7 +40,10 @@ export default function ResetPasswordForm() {
       newPassword: z
         .string()
         .min(1, t("validation.passwordRequired"))
-        .min(8, t("validation.passwordMinLength")),
+        .min(
+          PASSWORD_MIN_LENGTH,
+          t("validation.passwordMinLength", { min: PASSWORD_MIN_LENGTH }),
+        ),
       confirmPassword: z.string().min(1, t("validation.passwordRequired")),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
@@ -105,7 +109,11 @@ export default function ResetPasswordForm() {
                       <FormItem>
                         <FormLabel>{t("newPasswordLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="password" {...field} />
+                          <Input
+                            type="password"
+                            autoComplete="new-password"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -118,7 +126,11 @@ export default function ResetPasswordForm() {
                       <FormItem>
                         <FormLabel>{t("confirmPasswordLabel")}</FormLabel>
                         <FormControl>
-                          <Input type="password" {...field} />
+                          <Input
+                            type="password"
+                            autoComplete="new-password"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

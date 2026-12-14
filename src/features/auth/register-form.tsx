@@ -20,12 +20,15 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { PASSWORD_MIN_LENGTH } from "@/config/model/password"
+import { isEmailError } from "@/features/auth/model/auth-errors"
 import { OAuthButtons } from "@/features/auth/oauth-buttons"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import type { PlausibleEvents } from "@/lib/analytics"
@@ -44,19 +47,33 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
   const tLegal = useTranslations("legal")
   const getErrorMessage = useErrorMessage()
 
-  const registerSchema = z.object({
-    name: z.string().min(1, t("validation.nameRequired")),
-    email: z.email(t("validation.emailInvalid")),
-    password: z
-      .string()
-      .min(1, t("validation.passwordRequired"))
-      .min(8, t("validation.passwordMinLength")),
-  })
+  const registerSchema = z
+    .object({
+      name: z.string().min(1, t("validation.nameRequired")),
+      email: z.email(t("validation.emailInvalid")),
+      password: z
+        .string()
+        .min(1, t("validation.passwordRequired"))
+        .min(
+          PASSWORD_MIN_LENGTH,
+          t("validation.passwordMinLength", { min: PASSWORD_MIN_LENGTH }),
+        ),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("validation.passwordsMismatch"),
+      path: ["confirmPassword"],
+    })
   type RegisterFormValues = z.infer<typeof registerSchema>
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
   })
 
   async function onSubmit(values: RegisterFormValues) {
@@ -73,7 +90,13 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
           router.push("/dashboard")
         },
         onError: (context) => {
-          toast.error(getErrorMessage(context.error))
+          const message = getErrorMessage(context.error)
+          // About the address: say it where it can be fixed
+          if (isEmailError(context.error.code)) {
+            form.setError("email", { message }, { shouldFocus: true })
+          } else {
+            toast.error(message)
+          }
         },
       },
     )
@@ -123,6 +146,7 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
                         <FormControl>
                           <Input
                             type="text"
+                            autoComplete="name"
                             placeholder={t("namePlaceholder")}
                             {...field}
                           />
@@ -140,6 +164,7 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
                         <FormControl>
                           <Input
                             type="email"
+                            autoComplete="email"
                             placeholder={t("emailPlaceholder")}
                             {...field}
                           />
@@ -157,6 +182,28 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
                         <FormControl>
                           <Input
                             type="password"
+                            autoComplete="new-password"
+                            placeholder={t("passwordPlaceholder")}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="confirmPassword"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("confirmPasswordLabel")}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="password"
+                            autoComplete="new-password"
                             placeholder={t("passwordPlaceholder")}
                             {...field}
                           />

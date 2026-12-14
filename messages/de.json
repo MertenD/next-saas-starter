@@ -1,7 +1,21 @@
 {
   "common": {
     "errors": {
-      "generic": "Etwas ist schiefgelaufen. Bitte versuche es gleich noch einmal."
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es gleich noch einmal.",
+      "auth": {
+        "USER_ALREADY_EXISTS": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.",
+        "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.",
+        "INVALID_EMAIL": "Bitte gib eine gültige E-Mail-Adresse ein.",
+        "INVALID_EMAIL_OR_PASSWORD": "E-Mail-Adresse oder Passwort stimmen nicht.",
+        "INVALID_PASSWORD": "Das Passwort stimmt nicht.",
+        "PASSWORD_TOO_SHORT": "Das Passwort muss mindestens {min} Zeichen lang sein.",
+        "PASSWORD_TOO_LONG": "Das Passwort ist zu lang.",
+        "EMAIL_NOT_VERIFIED": "Bitte bestätige zuerst deine E-Mail-Adresse.",
+        "INVALID_TOKEN": "Der Link ist ungültig oder wurde schon benutzt. Fordere einen neuen an.",
+        "TOKEN_EXPIRED": "Der Link ist abgelaufen. Fordere einen neuen an.",
+        "EMAIL_UNDELIVERABLE": "An diese Adresse lassen sich keine E-Mails zustellen. Prüf sie auf Tippfehler oder nimm eine andere."
+      },
+      "tooManyRequests": "Zu viele Versuche. Warte kurz und versuch es dann noch einmal."
     },
     "confirmDialog": {
       "confirmLabel": "Bestätigen",
@@ -38,7 +52,10 @@
       "adminOverview": "Übersicht",
       "adminUsers": "Nutzer",
       "pricing": "Preise"
-    }
+    },
+    "toggle": "Sidebar ein- oder ausblenden",
+    "mobileTitle": "Navigation",
+    "mobileDescription": "Hauptnavigation der App"
   },
   "auth": {
     "layout": {
@@ -88,7 +105,7 @@
       "requestNewLink": "Neuen Link anfordern",
       "validation": {
         "passwordRequired": "Passwort ist erforderlich",
-        "passwordMinLength": "Das Passwort muss mindestens 8 Zeichen lang sein",
+        "passwordMinLength": "Das Passwort muss mindestens {min} Zeichen lang sein",
         "passwordMismatch": "Die Passwörter stimmen nicht überein"
       }
     },
@@ -111,8 +128,11 @@
         "nameRequired": "Name ist erforderlich",
         "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein",
         "passwordRequired": "Passwort ist erforderlich",
-        "passwordMinLength": "Das Passwort muss mindestens 8 Zeichen lang sein"
-      }
+        "passwordMinLength": "Das Passwort muss mindestens {min} Zeichen lang sein",
+        "passwordsMismatch": "Die Passwörter stimmen nicht überein"
+      },
+      "confirmPasswordLabel": "Passwort bestätigen",
+      "passwordHint": "Mindestens {min} Zeichen"
     },
     "userInfo": {
       "billingLabel": "Abrechnung",
@@ -204,7 +224,7 @@
         "validation": {
           "currentPasswordRequired": "Aktuelles Passwort ist erforderlich",
           "passwordRequired": "Passwort ist erforderlich",
-          "passwordMinLength": "Das Passwort muss mindestens 8 Zeichen lang sein",
+          "passwordMinLength": "Das Passwort muss mindestens {min} Zeichen lang sein",
           "passwordMismatch": "Die Passwörter stimmen nicht überein"
         }
       },
@@ -608,7 +628,8 @@
     "errorTitle": "Etwas ist schiefgelaufen",
     "errorDescription": "Die Daten konnten nicht geladen werden. Bitte versuche es erneut.",
     "retry": "Erneut versuchen",
-    "emptyTitle": "Noch nichts vorhanden"
+    "emptyTitle": "Noch nichts vorhanden",
+    "close": "Schließen"
   },
   "billing": {
     "plans": {

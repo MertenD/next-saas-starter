@@ -5,8 +5,13 @@ import { APIError } from "better-auth/api"
 import { admin } from "better-auth/plugins"
 import { adminAc, defaultRoles } from "better-auth/plugins/admin/access"
 import { env } from "@/config/env"
+import { PASSWORD_MIN_LENGTH } from "@/config/model/password"
 import { ADMIN_ROLE, isOwnerRole, OWNER_ROLE } from "@/config/model/role"
 import { PRO_CHECKOUT_SLUG } from "@/config/plans"
+import {
+  EMAIL_UNDELIVERABLE,
+  isPolarEmailRejection,
+} from "@/features/auth/model/auth-errors"
 import {
   BILLING_DELETION_FAILED,
   DELETE_ACCOUNT_PATH,
@@ -64,10 +69,16 @@ async function mirrorUserToPolar(user: {
       name: user.name,
     })
   } catch (error) {
-    log.error(
-      { err: error, userId: user.id },
-      "Could not create Polar customer",
-    )
+    const emailRejected = isPolarEmailRejection(error)
+    if (emailRejected) {
+      // The user's input, not our fault: no error, no address in the log
+      log.warn({ userId: user.id }, "Polar rejected the sign-up email")
+    } else {
+      log.error(
+        { err: error, userId: user.id },
+        "Could not create Polar customer",
+      )
+    }
 
     if (polarCustomer) {
       try {
@@ -81,6 +92,12 @@ async function mirrorUserToPolar(user: {
     }
 
     await prisma.user.delete({ where: { id: user.id } })
+    if (emailRejected) {
+      throw new APIError("BAD_REQUEST", {
+        code: EMAIL_UNDELIVERABLE,
+        message: "This email address cannot receive email",
+      })
+    }
     throw error
   }
 }
@@ -145,6 +162,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    minPasswordLength: PASSWORD_MIN_LENGTH,
     sendResetPassword: async ({ user, url }, request) => {
       void sendEmail({
         to: user.email,

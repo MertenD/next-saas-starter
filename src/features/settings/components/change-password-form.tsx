@@ -14,6 +14,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { PASSWORD_MIN_LENGTH } from "@/config/model/password"
 import { useChangePassword } from "@/features/user/hooks/use-change-password"
 
 export default function ChangePasswordForm() {
@@ -28,7 +29,10 @@ export default function ChangePasswordForm() {
       newPassword: z
         .string()
         .min(1, t("validation.passwordRequired"))
-        .min(8, t("validation.passwordMinLength")),
+        .min(
+          PASSWORD_MIN_LENGTH,
+          t("validation.passwordMinLength", { min: PASSWORD_MIN_LENGTH }),
+        ),
       confirmNewPassword: z.string().min(1, t("validation.passwordRequired")),
     })
     .refine((data) => data.newPassword === data.confirmNewPassword, {
@@ -69,7 +73,11 @@ export default function ChangePasswordForm() {
             <FormItem>
               <FormLabel>{t("currentPasswordLabel")}</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -82,7 +90,7 @@ export default function ChangePasswordForm() {
             <FormItem>
               <FormLabel>{t("newPasswordLabel")}</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -95,7 +103,7 @@ export default function ChangePasswordForm() {
             <FormItem>
               <FormLabel>{t("confirmPasswordLabel")}</FormLabel>
               <FormControl>
-                <Input type="password" {...field} />
+                <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

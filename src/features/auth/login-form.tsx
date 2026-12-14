@@ -122,6 +122,7 @@ export default function LoginForm({
                         <FormControl>
                           <Input
                             type="email"
+                            autoComplete="email"
                             placeholder={t("emailPlaceholder")}
                             {...field}
                           />
@@ -147,6 +148,7 @@ export default function LoginForm({
                         <FormControl>
                           <Input
                             type="password"
+                            autoComplete="current-password"
                             placeholder={t("passwordPlaceholder")}
                             {...field}
                           />
