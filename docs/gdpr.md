@@ -20,12 +20,12 @@ What this template does for data protection, and what is still on you. The techn
 
 ## Account deletion
 
-A user starts the deletion in Settings > Privacy and retypes their email in a confirmation dialog. We send a confirmation link by email (it works for password and OAuth accounts, and protects against a hijacked session). Only when the link is opened:
+A user starts the deletion in Settings > Privacy and retypes their email in a confirmation dialog. We send a confirmation link by email (it works for password and OAuth accounts, and protects against a hijacked session). The link opens `/delete-account` (not Better Auth's own link, an API endpoint that answers errors as raw JSON). The page deletes only after a click, so mail scanners cannot use the link up, and explains every outcome (`src/features/privacy/model/account-deletion.ts`). It needs a session of that account: without one, `/login?next=` leads straight back (`getReturnPath()` only follows the pages in `RETURN_PATHS`, so the login cannot redirect elsewhere). Better Auth uses the token up before it deletes anything, so after a failure a new email is needed. After a failed Polar call or a lost connection the page shows `SUPPORT_EMAIL`, if set. Once the user confirms:
 
 1. **Polar customer deleted first** (if billing is configured). This cancels the subscription immediately and revokes benefits. **Polar does not refund automatically**, the dialog says so. If Polar fails, the whole deletion is aborted and the account stays, so nobody keeps being billed without an account.
 2. **Sessions, linked accounts and the user** are deleted in PostgreSQL; posts and everything else with a foreign key to the user disappear through `ON DELETE CASCADE`.
 3. **Redis**: the user's AI chat stream data and pointers are removed (they would expire after 24 hours anyway).
-4. The user lands on the sign-in page, which also clears the personal data cached in that browser.
+4. The page confirms the deletion and clears the personal data cached in that browser.
 
 The admin "delete user" action runs the same cleanup (Polar first, then the user, then Redis), see [Admin Area](./admin.md).
 
@@ -102,6 +102,7 @@ Replay records what users see and do. It needs a legal basis (usually consent) a
 - [ ] Decide on backups: retention period, and the process to re-delete users after a restore.
 - [ ] Set retention periods in Sentry, Inngest, Resend and for server logs.
 - [ ] Test it end to end: sign up, download your data, end a session from another device, delete the account (with and without a Polar subscription) and check the database, Polar and Redis afterwards.
+- [ ] Selling subscriptions to consumers in Germany: have the cancellation button duty (§ 312k BGB) checked. Courts have ruled that it must not sit behind a login, and the template only offers cancelling through the billing portal for signed in users.
 - [ ] Prepare a data breach process (notification to the authority within 72 hours, Art. 33).
 - [ ] If you add tracking, marketing tools, session replay or anything that stores data on the device beyond the table above: add a consent banner and update the policy.
 - [ ] If your product serves children, collects special categories of data or does profiling: get legal advice on additional duties (age checks, DPIA, ...).

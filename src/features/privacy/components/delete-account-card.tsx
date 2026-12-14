@@ -18,7 +18,7 @@ import { useDeleteAccount } from "@/features/privacy/hooks/use-delete-account"
 /**
  * "Delete my account" (GDPR erasure). The user retypes their email in a
  * `CriticalConfirmDialog`, then receives a confirmation link by email: the
- * account is only deleted when that link is opened. When billing is
+ * account is only deleted after confirming on the page behind that link. When billing is
  * configured the texts also say what happens to the subscription.
  */
 export function DeleteAccountCard() {

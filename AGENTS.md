@@ -37,6 +37,7 @@ Full docs live in [`docs/`](./docs/README.md) - also servable as a searchable si
 - [Frontend](./docs/frontend.md) - UI components, design system, i18n, state management
 - [Make It Yours](./docs/make-it-yours.md) - checklist for turning this template into a real product, separate from Getting Started
 - [Deployment](./docs/deployment.md) - Docker production setup, pre-deploy checklist
+- [Fresh VPS](./docs/deploy-fresh-vps.md) - server setup script (`deploy/server`), shared Traefik stack (`deploy/traefik`, `docker-compose.traefik.yml`), Postgres backups and restore. In `docker-compose.prod.yml` never publish a port without a `127.0.0.1:` prefix (Docker bypasses ufw)
 
 Check the relevant page before implementing anything non-trivial - `docs/` is the source of truth, not this file.
 
@@ -121,6 +122,9 @@ Supported locales: `en`, `de`. The locale lives in the `ui-locale` cookie and in
 `bun run prisma:migrate` (dev), `bun run prisma:generate`, `bun run prisma:migrate-deploy` (prod, runs automatically in the Docker entrypoint). Schema and models: [`docs/database.md`](./docs/database.md).
 
 ## Reusable UI pieces to check first
+
+- **Emails:** build them with `src/lib/email/` (`templates.ts` with texts in `emails.*`, `layout.ts`), never with inline HTML elsewhere. Pass `text` to `sendEmail()` too. The delete account email links to `/delete-account`, keep its subscription notice in line with `deletePolarCustomer()`.
+- **Leading back after sign-in:** `getReturnPath()` / `loginUrlReturningTo()` (`src/features/auth/utils/return-path.ts`). Only pages in `RETURN_PATHS` are followed, never redirect to an unchecked `next`.
 
 - **List pages** (header, search, pagination, loading/empty/error): use `src/components/entity-components.tsx` (`EntityHeader`, `EntityContainer`, `EntitySearch`, `EntityPagination`, `EmptyView`, `ErrorView`) and `useEntitySearch` instead of building new ones. Reference: `src/features/demo/pagination` ([docs](./docs/demos/pagination.md)), which also shows the server-prefetch pattern (`params-loader` -> `prefetch` -> `HydrateClient` -> client `useQuery` with the same `queryOptions()`).
 - **LLM / Markdown text:** `MarkdownContent` (`src/components/markdown-content.tsx`). It lazy-loads `markdown-renderer.tsx` (react-markdown, remark-gfm, rehype-highlight; code blocks have a copy button); never import the renderer directly. Copy buttons: `CopyButton` (`src/components/copy-button.tsx`), small circular icon buttons: `IconActionButton`.

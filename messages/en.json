@@ -250,7 +250,7 @@
         "billingNote": "Your subscription is cancelled immediately and not refunded. The payment provider may keep records it is legally required to keep.",
         "button": "Delete my account",
         "dialogTitle": "Delete your account?",
-        "dialogDescription": "We send a confirmation link to your email address. Your account is only deleted once you open it.",
+        "dialogDescription": "We send a confirmation link to your email address. Your account is only deleted once you open it and confirm the deletion there.",
         "confirm": "Send confirmation email",
         "emailSent": "Check your inbox: open the link in the email to finish deleting your account.",
         "error": "The deletion could not be started. Please try again."
@@ -669,5 +669,80 @@
       "description": "The AI chat is part of the Pro plan.",
       "cancelButton": "Not now"
     }
+  },
+  "emails": {
+    "common": {
+      "greeting": "Hi {name},",
+      "greetingNoName": "Hi there,",
+      "tagline": "Your next SaaS, ready to launch",
+      "fallback": "Button not working? Copy this link into your browser:",
+      "privacy": "Privacy",
+      "imprint": "Imprint"
+    },
+    "verify": {
+      "subject": "Welcome to {app}! Please confirm your email",
+      "preview": "One click to confirm your address and you are all set.",
+      "title": "Welcome to {app}!",
+      "intro": "Great to have you here! Please confirm your email address so we know it really is you.",
+      "button": "Confirm email address",
+      "closing": "Enjoy!",
+      "note": "The link is valid for 1 hour. You did not sign up? Then you can simply ignore this email.",
+      "reason": "You receive this email because this address was used for an account at {app}."
+    },
+    "resetPassword": {
+      "subject": "Reset your {app} password",
+      "preview": "Choose a new password for your account.",
+      "title": "Forgot your password?",
+      "intro": "No problem, it happens to all of us. Use the button to choose a new password, then you can carry on right away.",
+      "button": "Choose a new password",
+      "closing": "See you soon!",
+      "note": "The link is valid for 1 hour. You did not ask for this? Then ignore this email, your password stays the same.",
+      "reason": "You receive this email because a password reset was requested for your account at {app}."
+    },
+    "deleteAccount": {
+      "subject": "Confirm the deletion of your {app} account",
+      "preview": "Your account is only deleted after you confirm.",
+      "title": "Do you really want to leave?",
+      "intro": "You asked to delete your account. Once you confirm, your account and all your data are deleted permanently. This cannot be undone.",
+      "button": "Delete account permanently",
+      "subscriptionTitle": "Do you have a Pro subscription?",
+      "subscriptionText": "As soon as you confirm the deletion, your subscription is cancelled immediately and Pro ends, even if the period you paid for is not over yet. You will not be charged again, but payments already made are not refunded.",
+      "subscriptionTip": "Would you like to use the time you paid for? Then cancel your subscription first under “Subscription” in the settings, and delete your account once the period has ended.",
+      "closing": "Thank you for being with us.",
+      "note": "The link is valid for 24 hours. If you are not signed in, sign in and you continue right away. You did not ask for this? Then ignore this email, nothing will be deleted.",
+      "reason": "You receive this email because the deletion of your account at {app} was requested."
+    }
+  },
+  "deleteAccount": {
+    "confirm": {
+      "title": "Delete account permanently",
+      "description": "Your account and all your data will be deleted permanently. A Pro subscription is cancelled immediately and not refunded. This cannot be undone.",
+      "signedInAs": "Signed in as {email}",
+      "action": "Delete account permanently",
+      "cancel": "Cancel",
+      "failed": "That did not work. Check your internet connection and try again."
+    },
+    "deleted": {
+      "title": "Your account has been deleted",
+      "description": "Your account and your data are deleted. Thank you for being with us.",
+      "action": "Create a new account"
+    },
+    "billing": {
+      "title": "Your account was not deleted",
+      "description": "Something went wrong at the payment provider. Your account and your data are still there. The link from the email is now used up: request a new one in the settings a little later.",
+      "contactImprint": "If it fails again, contact us, you find our details in the imprint."
+    },
+    "invalidLink": {
+      "title": "This link is no longer valid",
+      "description": "It has expired, has already been used or belongs to another account. Nothing was deleted. You can request a new link in the settings."
+    },
+    "signedOut": {
+      "title": "Please sign in first",
+      "description": "Sign in with the account you want to delete. After that you come straight back here.",
+      "action": "Sign in"
+    },
+    "support": "If it fails again, write to us at <link>{email}</link>.",
+    "supportSubject": "Problem deleting my account",
+    "newLink": "Go to privacy settings"
   }
 }

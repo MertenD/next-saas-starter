@@ -82,6 +82,12 @@ All four must be set together - `src/lib/polar.ts` derives `isPolarEnabled = !!(
 
 Both must be set together - `src/lib/resend.ts` derives `isResendEnabled = !!(RESEND_API_KEY && EMAIL_FROM)`. Leave both unset to disable real sending: `src/lib/mailer.ts`'s `sendEmail()` logs the email (recipient, subject, and body/link, in production only the subject) instead, so password-reset and email-verification links can still be copied out of the terminal during local development. See [`auth-and-billing.md`](./auth-and-billing.md).
 
+## Support (optional)
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `SUPPORT_EMAIL` | No | - | Address shown as a mail link when something went wrong, currently on the account deletion page. Without it a failed deletion points to the imprint. Must be a valid email address. |
+
 ## Logging (optional)
 
 | Variable | Required | Default | Description |
@@ -106,6 +112,19 @@ Both must be set together - `src/lib/resend.ts` derives `isResendEnabled = !!(RE
 | `SENTRY_AUTH_TOKEN` | No | - | Build-time only: auth token for source map upload. Without it the app is still tracked, but stack traces stay minified. Never commit it. |
 
 See [`integrations.md`](./integrations.md#error-tracking-sentry).
+
+## Docker production (compose only)
+
+Read by Docker Compose from `.env`, not by the app code, so they are not part of the Zod schema. Local development (`docker-compose.yml`) needs none of them. See [`deployment.md`](./deployment.md) and [`deploy-fresh-vps.md`](./deploy-fresh-vps.md).
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `POSTGRES_PASSWORD` | No | `saas` | Password of the bundled Postgres, used by `docker-compose.prod.yml` for the app, Inngest and Postgres. Letters and digits only (`openssl rand -hex 24`). Set it before the first start: changing it later does not change an existing database. |
+| `INNGEST_PORT` | No | `8288` | Host port of the Inngest dashboard on `127.0.0.1`. Change it if a second app on the server uses `8288`. |
+| `APP_DOMAIN` | With the Traefik override | - | Domain without `https://`, used by `docker-compose.traefik.yml`. |
+| `TRAEFIK_NAME` | No | Compose project name | Traefik router and service name, unique per server. |
+| `TRAEFIK_CERT_RESOLVER` | No | `le` | Certificate resolver of the server's Traefik. `deploy/traefik` reads it from its own `.env`, both need the same value. |
+| `COMPOSE_FILE` | No | - | Compose's own variable. On a server: `docker-compose.prod.yml:docker-compose.traefik.yml`. Never set it on your computer. |
 
 ## Seed script (optional)
 

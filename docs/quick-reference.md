@@ -50,8 +50,9 @@ The two plans live in `src/config/plans.ts`, their types in `src/config/model/pl
 | `redis` (default export) | `src/lib/redis.ts` | Raw client instance - may not be connected yet, prefer `getRedis()`. |
 | `isPolarEnabled` / `polarClient` | `src/lib/polar.ts` | Whether billing is configured, and the Polar SDK client (`null` if not). Check the flag before using the client. |
 | `isResendEnabled` / `resendClient` | `src/lib/resend.ts` | Whether transactional email is configured, and the Resend client (`null` if not). |
-| `sendEmail({ to, subject, html })` | `src/lib/mailer.ts` | Sends via Resend, falls back to logging the email when Resend isn't configured (full content only outside production). |
-| `resetPasswordEmailHtml(...)` / `verifyEmailHtml(...)` | `src/lib/mailer.ts` | Pre-built HTML templates for the two auth emails. |
+| `sendEmail({ to, subject, html, text })` | `src/lib/mailer.ts` | Sends via Resend, falls back to logging the email when Resend isn't configured (full content only outside production). |
+| `verifyEmail(...)` / `resetPasswordEmail(...)` / `deleteAccountEmail(...)` | `src/lib/email/templates.ts` | Localized subject, HTML and plain text of the three auth emails. |
+| `getReturnPath(next)` / `loginUrlReturningTo(path)` | `src/features/auth/utils/return-path.ts` | Lead back to a listed page after sign-in through `/login?next=`. Add new targets to `RETURN_PATHS`. |
 | `clearPwaPageCache()` | `src/lib/pwa.ts` | Asks the service worker to drop cached pages. Called on sign-out so user-specific pages are not readable offline on shared devices. |
 | `useSignOut()` | `src/features/auth/hooks/use-sign-out.ts` | The one sign-out flow: ends the session, clears the PWA page cache, the React Query cache and its IndexedDB copy, then redirects to `/login`. Never call `authClient.signOut` directly. |
 | `clearPersistedQueryCache()` | `src/trpc/client.tsx` | Removes the IndexedDB-persisted React Query cache. Used by `useSignOut()`. |

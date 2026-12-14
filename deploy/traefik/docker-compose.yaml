@@ -1,0 +1,57 @@
+# Traefik for every app on the server. Runs as its own stack, independent of
+# the apps: copy this folder to the server (e.g. ~/traefik), create .env from
+# .env.example, then `docker compose up -d`. See docs/deploy-fresh-vps.md.
+#
+# Apps join the external network "web" with their public container only. A server
+# has one Traefik, so every app on it must use the certificate resolver name set
+# here: TRAEFIK_CERT_RESOLVER (default "le"), see docker-compose.traefik.yml.
+services:
+  # Traefik reads the Docker API through this proxy instead of the socket
+  # itself: whoever holds the socket controls the server.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    environment:
+      CONTAINERS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket
+    restart: unless-stopped
+
+  traefik:
+    image: traefik:v3.6
+    depends_on:
+      - socket-proxy
+    command:
+      - --providers.docker.endpoint=tcp://socket-proxy:2375
+      # Only containers with traefik.enable=true are published
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=web
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.${TRAEFIK_CERT_RESOLVER:-le}.acme.email=${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      - --certificatesresolvers.${TRAEFIK_CERT_RESOLVER:-le}.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.${TRAEFIK_CERT_RESOLVER:-le}.acme.httpchallenge.entrypoint=web
+      - --log.level=INFO
+      - --accesslog=false
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - letsencrypt:/letsencrypt
+    networks:
+      - web
+      - socket
+    restart: unless-stopped
+
+networks:
+  web:
+    external: true
+  # Only Traefik and the socket proxy, nothing else can reach the proxy
+  socket:
+    internal: true
+
+volumes:
+  letsencrypt:

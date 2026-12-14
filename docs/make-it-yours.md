@@ -4,7 +4,8 @@
 
 ## 1. Rebrand
 
-- **`src/config/constants.ts`** - `APP_NAME` and `APP_DESCRIPTION`. These feed the page `<title>`/description in `src/app/layout.tsx` and any emails sent via `src/lib/mailer.ts`.
+- **`src/config/constants.ts`** - `APP_NAME` and `APP_DESCRIPTION`. These feed the page `<title>`/description in `src/app/layout.tsx` and the emails.
+- **Emails** - the colors in `src/lib/email/layout.ts`, the tagline and texts in `emails.*` (`messages/*.json`), and `SUPPORT_EMAIL`. The logo in them is `/api/pwa-icon`.
 - **`messages/en.json` / `messages/de.json`** - `auth.layout.brand` and any other hardcoded "SaaS Starter" strings.
 - **`package.json`** - `name`, `version`, and add a `description` if you want one.
 - **`src/app/favicon.ico`** - replace with your own icon.

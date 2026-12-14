@@ -72,7 +72,10 @@ export default defineConfig({
       },
       {
         text: "Shipping",
-        items: [{ text: "Deployment", link: "/deployment" }],
+        items: [
+          { text: "Deployment", link: "/deployment" },
+          { text: "Fresh VPS", link: "/deploy-fresh-vps" },
+        ],
       },
     ],
 

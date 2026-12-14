@@ -119,11 +119,22 @@ export function ChatMessages({
   // Watching the size catches that. It only ever hides the button; showing it
   // stays up to real scrolling, so growing content while following the stream
   // cannot make it flicker.
+  //
+  // When the view itself changes height (the keyboard opens, the composer
+  // grows), the lowest visible message stays in place, like in a native chat.
   useEffect(() => {
     const el = scrollRef.current
     const content = contentRef.current
     if (!el || !content) return
+    let height = el.clientHeight
     const observer = new ResizeObserver(() => {
+      const shrunkBy = height - el.clientHeight
+      height = el.clientHeight
+      if (followRef.current) {
+        if (shrunkBy !== 0) el.scrollTop = el.scrollHeight
+      } else if (shrunkBy > 0) {
+        el.scrollTop += shrunkBy
+      }
       if (isNearBottom(el)) {
         followRef.current = true
         setAtBottom(true)
@@ -144,7 +155,7 @@ export function ChatMessages({
   return (
     <div className="relative min-h-0 flex-1">
       <div
-        className="h-full overflow-y-auto"
+        className="h-full overflow-y-auto overscroll-contain"
         ref={scrollRef}
         onScroll={handleScroll}
       >

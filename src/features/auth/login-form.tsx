@@ -34,9 +34,14 @@ import type { OAuthProvider } from "@/lib/oauth-providers"
 
 type LoginFormProps = {
   oauthProviders: OAuthProvider[]
+  /** Where to go after sign-in instead of the dashboard, see `getReturnPath`. */
+  returnPath?: string
 }
 
-export default function LoginForm({ oauthProviders }: LoginFormProps) {
+export default function LoginForm({
+  oauthProviders,
+  returnPath,
+}: LoginFormProps) {
   const router = useRouter()
   const plausible = usePlausible<PlausibleEvents>()
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null)
@@ -58,7 +63,7 @@ export default function LoginForm({ oauthProviders }: LoginFormProps) {
     setOauthLoading(provider)
     plausible("Login")
     await authClient.signIn.social(
-      { provider, callbackURL: "/dashboard" },
+      { provider, callbackURL: returnPath ?? "/dashboard" },
       {
         onError: (ctx) => {
           toast.error(getErrorMessage(ctx.error))
@@ -73,12 +78,12 @@ export default function LoginForm({ oauthProviders }: LoginFormProps) {
       {
         email: values.email,
         password: values.password,
-        callbackURL: "/dashboard",
+        callbackURL: returnPath ?? "/dashboard",
       },
       {
         onSuccess: () => {
           plausible("Login")
-          router.push("/dashboard")
+          router.push(returnPath ?? "/dashboard")
         },
         onError: (context) => {
           toast.error(getErrorMessage(context.error))

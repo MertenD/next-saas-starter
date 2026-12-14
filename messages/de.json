@@ -250,7 +250,7 @@
         "billingNote": "Dein Abo wird sofort gekündigt und nicht erstattet. Der Zahlungsanbieter darf Unterlagen behalten, zu deren Aufbewahrung er gesetzlich verpflichtet ist.",
         "button": "Mein Konto löschen",
         "dialogTitle": "Konto löschen?",
-        "dialogDescription": "Wir senden einen Bestätigungslink an deine E-Mail-Adresse. Dein Konto wird erst gelöscht, wenn du ihn öffnest.",
+        "dialogDescription": "Wir senden einen Bestätigungslink an deine E-Mail-Adresse. Dein Konto wird erst gelöscht, wenn du ihn öffnest und die Löschung dort bestätigst.",
         "confirm": "Bestätigungs-E-Mail senden",
         "emailSent": "Sieh in dein Postfach: Öffne den Link in der E-Mail, um das Löschen deines Kontos abzuschließen.",
         "error": "Das Löschen konnte nicht gestartet werden. Bitte versuche es erneut."
@@ -669,5 +669,80 @@
       "description": "Der KI-Chat ist Teil des Pro-Plans.",
       "cancelButton": "Jetzt nicht"
     }
+  },
+  "emails": {
+    "common": {
+      "greeting": "Hallo {name},",
+      "greetingNoName": "Hallo,",
+      "tagline": "Dein nächstes SaaS, startklar",
+      "fallback": "Der Button funktioniert nicht? Kopiere diesen Link in deinen Browser:",
+      "privacy": "Datenschutz",
+      "imprint": "Impressum"
+    },
+    "verify": {
+      "subject": "Willkommen bei {app}! Bitte bestätige deine E-Mail",
+      "preview": "Ein Klick, um deine Adresse zu bestätigen, und es kann losgehen.",
+      "title": "Willkommen bei {app}!",
+      "intro": "schön, dass du da bist! Bitte bestätige kurz deine E-Mail-Adresse, damit wir wissen, dass du es wirklich bist.",
+      "button": "E-Mail-Adresse bestätigen",
+      "closing": "Viel Spaß!",
+      "note": "Der Link ist 1 Stunde gültig. Du hast dich nicht registriert? Dann kannst du diese E-Mail einfach ignorieren.",
+      "reason": "Du erhältst diese E-Mail, weil diese Adresse für ein Konto bei {app} verwendet wurde."
+    },
+    "resetPassword": {
+      "subject": "Setze dein Passwort für {app} zurück",
+      "preview": "Wähle ein neues Passwort für dein Konto.",
+      "title": "Passwort vergessen?",
+      "intro": "kein Problem, das passiert uns allen. Wähle über den Button ein neues Passwort, dann kann es direkt weitergehen.",
+      "button": "Neues Passwort wählen",
+      "closing": "Bis gleich!",
+      "note": "Der Link ist 1 Stunde gültig. Du hast das nicht angefordert? Dann ignoriere diese E-Mail, dein Passwort bleibt unverändert.",
+      "reason": "Du erhältst diese E-Mail, weil für dein Konto bei {app} ein neues Passwort angefordert wurde."
+    },
+    "deleteAccount": {
+      "subject": "Bestätige die Löschung deines Kontos bei {app}",
+      "preview": "Dein Konto wird erst nach deiner Bestätigung gelöscht.",
+      "title": "Möchtest du wirklich gehen?",
+      "intro": "du hast die Löschung deines Kontos angefordert. Mit deiner Bestätigung werden dein Konto und alle deine Daten dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
+      "button": "Konto endgültig löschen",
+      "subscriptionTitle": "Du hast ein Pro-Abo?",
+      "subscriptionText": "Sobald du die Löschung bestätigst, wird dein Abo sofort gekündigt und Pro endet, auch wenn die bezahlte Laufzeit noch nicht vorbei ist. Es wird nichts mehr abgebucht, bereits Bezahltes wird aber nicht erstattet.",
+      "subscriptionTip": "Du möchtest die bezahlte Zeit noch nutzen? Dann kündige zuerst dein Abo in den Einstellungen unter „Abo“ und lösche dein Konto erst, wenn die Laufzeit abgelaufen ist.",
+      "closing": "Danke, dass du dabei warst.",
+      "note": "Der Link ist 24 Stunden gültig. Falls du nicht angemeldet bist, melde dich an, danach geht es direkt weiter. Du hast das nicht angefordert? Dann ignoriere diese E-Mail, es wird nichts gelöscht.",
+      "reason": "Du erhältst diese E-Mail, weil die Löschung deines Kontos bei {app} angefordert wurde."
+    }
+  },
+  "deleteAccount": {
+    "confirm": {
+      "title": "Konto endgültig löschen",
+      "description": "Dein Konto und alle deine Daten werden dauerhaft gelöscht. Ein Pro-Abo wird dabei sofort gekündigt und nicht erstattet. Das lässt sich nicht rückgängig machen.",
+      "signedInAs": "Angemeldet als {email}",
+      "action": "Konto endgültig löschen",
+      "cancel": "Abbrechen",
+      "failed": "Das hat nicht geklappt. Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "deleted": {
+      "title": "Dein Konto wurde gelöscht",
+      "description": "Dein Konto und deine Daten sind gelöscht. Danke, dass du dabei warst.",
+      "action": "Neues Konto erstellen"
+    },
+    "billing": {
+      "title": "Dein Konto wurde nicht gelöscht",
+      "description": "Beim Zahlungsanbieter ist ein Fehler aufgetreten. Dein Konto und deine Daten sind noch da. Der Link aus der E-Mail ist jetzt verbraucht: Fordere etwas später in den Einstellungen einen neuen an.",
+      "contactImprint": "Klappt es wieder nicht, wende dich an uns, die Kontaktdaten stehen im Impressum."
+    },
+    "invalidLink": {
+      "title": "Dieser Link ist nicht mehr gültig",
+      "description": "Er ist abgelaufen, wurde schon benutzt oder gehört zu einem anderen Konto. Es wurde nichts gelöscht. In den Einstellungen kannst du einen neuen Link anfordern."
+    },
+    "signedOut": {
+      "title": "Bitte melde dich zuerst an",
+      "description": "Melde dich mit dem Konto an, das du löschen möchtest. Danach kommst du direkt hierher zurück.",
+      "action": "Anmelden"
+    },
+    "support": "Klappt es wieder nicht, schreib uns an <link>{email}</link>.",
+    "supportSubject": "Problem beim Löschen meines Kontos",
+    "newLink": "Zu den Datenschutz-Einstellungen"
   }
 }

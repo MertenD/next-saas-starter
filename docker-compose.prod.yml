@@ -12,13 +12,17 @@ services:
         SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
     environment:
       # Override with Docker-internal hostnames
-      - DATABASE_URL=postgresql://saas:saas@postgres:5432/saas_db
+      # The password goes into a URL: use letters and digits only
+      - DATABASE_URL=postgresql://saas:${POSTGRES_PASSWORD:-saas}@postgres:5432/saas_db
       - REDIS_URL=redis://redis:6379
       - INNGEST_BASE_URL=http://inngest:8288
     env_file:
       - .env
+    # Localhost only: Docker publishes ports past ufw, so "3000:3000" would be
+    # reachable from the internet over plain HTTP. A reverse proxy on the host
+    # can use it; docker-compose.traefik.yml removes it.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,11 +40,11 @@ services:
       inngest start --host 0.0.0.0
       --event-key ${INNGEST_EVENT_KEY:?Set INNGEST_EVENT_KEY in .env}
       --signing-key ${INNGEST_SIGNING_KEY:?Set INNGEST_SIGNING_KEY in .env}
-      --postgres-uri postgres://saas:saas@postgres:5432/inngest_db
+      --postgres-uri postgres://saas:${POSTGRES_PASSWORD:-saas}@postgres:5432/inngest_db
       --redis-uri redis://redis:6379/1
       -u http://app:3000/api/inngest
     ports:
-      - "127.0.0.1:8288:8288"
+      - "127.0.0.1:${INNGEST_PORT:-8288}:8288"
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,7 +57,11 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: saas
-      POSTGRES_PASSWORD: saas
+      # Set POSTGRES_PASSWORD in .env before the first start. Postgres only reads
+      # it while the volume is empty: for an existing volume change the password
+      # in the database too, see docs/deployment.md. The default "saas" keeps
+      # volumes created without it working.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-saas}
       POSTGRES_DB: saas_db
     volumes:
       - postgres_data:/var/lib/postgresql/data

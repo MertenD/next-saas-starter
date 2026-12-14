@@ -66,7 +66,7 @@ export function ChatInput({
             onKeyDown={onKeyDown}
             placeholder={t("inputPlaceholder")}
             rows={Math.min(6, Math.max(1, input.split("\n").length))}
-            className="max-h-40 min-h-10 resize-none border-0 bg-transparent px-0 py-2 text-body-md shadow-none focus-visible:outline-none dark:bg-transparent"
+            className="max-h-40 min-h-10 resize-none overscroll-contain border-0 bg-transparent px-0 py-2 text-body-md shadow-none focus-visible:outline-none dark:bg-transparent"
           />
           {isLoading ? (
             <Button

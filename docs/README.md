@@ -22,6 +22,7 @@ Full documentation for this Next.js SaaS starter template. Start with [Getting S
 | [Service Worker](./service-worker.md) | The hand-written PWA service worker: caching strategies, offline behavior, updates and versions, privacy on sign-out, testing and troubleshooting. |
 | [Frontend](./frontend.md) | UI components, the design system, required UI states, confirm dialogs, state management, i18n. |
 | [Deployment](./deployment.md) | Docker production setup, making Inngest durable, reverse proxy, pre-deploy checklist. |
+| [Fresh VPS](./deploy-fresh-vps.md) | From an empty Ubuntu server to a running app: server setup script, shared Traefik stack, configuration, database backups and restore. |
 
 ## Demos
 

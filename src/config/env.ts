@@ -63,6 +63,13 @@ const envSchema = z
     // Resend (optional - leave unset to log emails to the console instead of sending them)
     RESEND_API_KEY: z.string().optional(),
     EMAIL_FROM: z.string().optional(),
+
+    // Support (optional): shown to users where something went wrong. Without it
+    // they are pointed to the imprint
+    SUPPORT_EMAIL: z.preprocess(
+      (value) => value || undefined,
+      z.email().optional(),
+    ),
   })
   .superRefine((value, ctx) => {
     // The Docker build runs with placeholder values and no real secrets

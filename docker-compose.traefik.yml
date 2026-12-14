@@ -1,0 +1,31 @@
+# Override for a server with Traefik (deploy/traefik, external network "web"):
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.traefik.yml up -d --build
+#
+# Set APP_DOMAIN in .env. Optional there:
+#   TRAEFIK_NAME           router and service name, must be unique per server
+#                          (default: the Compose project name, i.e. the folder)
+#   TRAEFIK_CERT_RESOLVER  must match the server's Traefik (default: le)
+services:
+  app:
+    # Traefik reaches the app over the "web" network, so no host port is needed.
+    # Needs Docker Compose 2.24.4 or newer.
+    ports: !reset []
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.${TRAEFIK_NAME:-${COMPOSE_PROJECT_NAME}}.rule=Host(`${APP_DOMAIN:?Set APP_DOMAIN in .env}`)
+      - traefik.http.routers.${TRAEFIK_NAME:-${COMPOSE_PROJECT_NAME}}.entrypoints=websecure
+      - traefik.http.routers.${TRAEFIK_NAME:-${COMPOSE_PROJECT_NAME}}.tls=true
+      - traefik.http.routers.${TRAEFIK_NAME:-${COMPOSE_PROJECT_NAME}}.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-le}
+      - traefik.http.services.${TRAEFIK_NAME:-${COMPOSE_PROJECT_NAME}}.loadbalancer.server.port=3000
+    # Only the app joins the shared proxy network. Postgres, Redis and Inngest
+    # stay in this project's default network, so other apps behind Traefik
+    # cannot reach them.
+    networks:
+      - default
+      - web
+
+networks:
+  web:
+    external: true

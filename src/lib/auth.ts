@@ -7,22 +7,41 @@ import { adminAc, defaultRoles } from "better-auth/plugins/admin/access"
 import { env } from "@/config/env"
 import { ADMIN_ROLE, isOwnerRole, OWNER_ROLE } from "@/config/model/role"
 import { PRO_CHECKOUT_SLUG } from "@/config/plans"
+import {
+  BILLING_DELETION_FAILED,
+  DELETE_ACCOUNT_PATH,
+} from "@/features/privacy/model/account-deletion"
 import { inngest } from "@/inngest/client"
 import { InngestEvents } from "@/inngest/functions"
 import { isOwnerEmail } from "@/lib/admin"
 import prisma from "@/lib/db"
+import { getEmailLocale } from "@/lib/email/locale"
+import {
+  deleteAccountEmail,
+  resetPasswordEmail,
+  verifyEmail,
+} from "@/lib/email/templates"
 import { logLibraryCall } from "@/lib/logging/library-calls"
 import { createLogger } from "@/lib/logging/logger"
-import {
-  deleteAccountEmailHtml,
-  resetPasswordEmailHtml,
-  sendEmail,
-  verifyEmailHtml,
-} from "@/lib/mailer"
+import { sendEmail } from "@/lib/mailer"
 import { isPolarEnabled, polarClient } from "./polar"
 import { deletePolarCustomer, deleteUserRedisData } from "./user-data"
 
 const log = createLogger("auth")
+
+/** What every email template needs, for the user a link is sent to. */
+function emailParams(
+  user: { name: string; locale?: unknown },
+  url: string,
+  request: Request | undefined,
+) {
+  return {
+    locale: getEmailLocale(user.locale, request),
+    appUrl: env.BETTER_AUTH_URL,
+    url,
+    name: user.name,
+  }
+}
 
 /**
  * Mirrors a freshly created local user into Polar as a customer. Does nothing
@@ -126,21 +145,19 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
-    sendResetPassword: async ({ user, url }) => {
+    sendResetPassword: async ({ user, url }, request) => {
       void sendEmail({
         to: user.email,
-        subject: "Reset your password",
-        html: resetPasswordEmailHtml({ url }),
+        ...resetPasswordEmail(emailParams(user, url, request)),
       })
     },
   },
   emailVerification: {
     sendOnSignUp: true,
-    sendVerificationEmail: async ({ user, url }) => {
+    sendVerificationEmail: async ({ user, url }, request) => {
       void sendEmail({
         to: user.email,
-        subject: "Verify your email address",
-        html: verifyEmailHtml({ url }),
+        ...verifyEmail(emailParams(user, url, request)),
       })
     },
   },
@@ -150,11 +167,15 @@ export const auth = betterAuth({
     // password and OAuth accounts alike, and protects a hijacked session).
     deleteUser: {
       enabled: true,
-      sendDeleteAccountVerification: async ({ user, url }) => {
+      sendDeleteAccountVerification: async ({ user, token }, request) => {
+        // Not Better Auth's own link: that is an API endpoint, which shows
+        // errors as raw JSON. This page deletes and says what happened
+        const page = new URL(DELETE_ACCOUNT_PATH, env.BETTER_AUTH_URL)
+        page.searchParams.set("token", token)
+        const url = page.toString()
         void sendEmail({
           to: user.email,
-          subject: "Confirm your account deletion",
-          html: deleteAccountEmailHtml({ url }),
+          ...deleteAccountEmail(emailParams(user, url, request)),
         })
       },
       // Runs before anything is deleted: if Polar fails the account stays, so
@@ -169,6 +190,7 @@ export const auth = betterAuth({
             "Could not delete Polar customer, account kept",
           )
           throw new APIError("INTERNAL_SERVER_ERROR", {
+            code: BILLING_DELETION_FAILED,
             message:
               "Your billing data could not be deleted. Your account was not deleted, please try again.",
           })
