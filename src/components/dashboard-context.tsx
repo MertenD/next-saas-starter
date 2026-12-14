@@ -17,6 +17,11 @@ type DashboardContextValue = {
   user: DashboardUser
   /** Whether Polar billing is configured (see `isPolarEnabled` in `src/lib/polar.ts`). */
   polarEnabled: boolean
+  /**
+   * Whether links sent by email can be reached: Resend is configured, or in
+   * development, where `sendEmail` prints them to the server log.
+   */
+  emailEnabled: boolean
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null)

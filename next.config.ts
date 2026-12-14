@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
     ]
   },
   devIndicators: false,
+  // Lets a phone in the home network open the dev server by IP. Without it
+  // Next.js blocks the dev scripts for that origin: the page never hydrates,
+  // links reload the whole page and jump to the top. Dev only.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // The Inngest dev server syncs with `/api/inngest` every few seconds, keep
   // those lines out of the dev console. Job runs carry a query string, so they
   // still show up. The app's own access lines: `src/lib/logging/request-logging.ts`.

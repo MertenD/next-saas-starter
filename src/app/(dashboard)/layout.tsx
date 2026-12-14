@@ -6,6 +6,7 @@ import { DashboardProvider } from "@/components/dashboard-context"
 import { LocaleSync } from "@/components/locale-sync"
 import { requireAuth } from "@/lib/auth-utils"
 import { isPolarEnabled } from "@/lib/polar"
+import { isResendEnabled } from "@/lib/resend"
 import { HydrateClient } from "@/trpc/server"
 
 /** Cookie written by `SidebarProvider` (`src/components/ui/sidebar.tsx`) with the open/closed state. */
@@ -37,6 +38,8 @@ export default async function Layout({
             role: user.role ?? "user",
           },
           polarEnabled: isPolarEnabled,
+          emailEnabled:
+            isResendEnabled || process.env.NODE_ENV !== "production",
         }}
       >
         <LocaleSync userLocale={user.locale} activeLocale={activeLocale} />

@@ -20,7 +20,11 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Static assets need no id. `monitoring` is the Sentry tunnel route.
+  // `api/inngest` must stay excluded: for every matched request Next copies the
+  // body, and an aborted one then crashes into an "uncaughtException: aborted"
+  // (ECONNRESET). Inngest aborts requests on timeouts and retries. The route
+  // creates its own request id (`withRequestLogging`).
   matcher: [
-    "/((?!_next/static|_next/image|monitoring|favicon.ico|sw.js|logos/).*)",
+    "/((?!_next/static|_next/image|api/inngest|monitoring|favicon.ico|sw.js|logos/).*)",
   ],
 }

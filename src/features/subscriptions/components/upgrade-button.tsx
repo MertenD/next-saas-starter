@@ -35,7 +35,7 @@ export function UpgradeButton({
   ...buttonProps
 }: UpgradeButtonProps) {
   const t = useTranslations("billing")
-  const { user, polarEnabled } = useDashboard()
+  const { user, polarEnabled, emailEnabled } = useDashboard()
   const checkout = useCheckout()
   const resend = useResendVerificationEmail()
   const [verifyDialogOpen, setVerifyDialogOpen] = useState(false)
@@ -48,7 +48,8 @@ export function UpgradeButton({
         {...buttonProps}
         disabled={disabled || checkout.isPending}
         onClick={() => {
-          if (!user.emailVerified) {
+          // Without email there is no way to verify, so do not ask for it
+          if (emailEnabled && !user.emailVerified) {
             setVerifyDialogOpen(true)
             return
           }

@@ -50,7 +50,7 @@ const noopPersister = {
   removeClient: async () => {},
 }
 
-const idbPersister =
+const storagePersister =
   typeof window !== "undefined"
     ? createAsyncStoragePersister({
         storage: {
@@ -69,6 +69,39 @@ const idbPersister =
         },
       })
     : noopPersister
+
+/** Longest wait for the page to settle, so a slow asset cannot stall queries. */
+const SETTLE_TIMEOUT = 3000
+
+/** Resolves once the page has loaded and the main thread is idle. */
+function whenPageSettled() {
+  if (typeof window === "undefined") return Promise.resolve()
+
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, SETTLE_TIMEOUT)
+    const waitForIdle = () => {
+      // Safari has no requestIdleCallback
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(() => resolve(), { timeout: SETTLE_TIMEOUT })
+      } else {
+        setTimeout(resolve, 200)
+      }
+    }
+    if (document.readyState === "complete") waitForIdle()
+    else window.addEventListener("load", waitForIdle, { once: true })
+  })
+}
+
+// The cache must not be restored while the page is still hydrating: a restored
+// query is older than the server data, `HydrationBoundary` then applies the
+// server data only after rendering, and the markup no longer matches.
+const idbPersister = {
+  ...storagePersister,
+  restoreClient: async () => {
+    await whenPageSettled()
+    return storagePersister.restoreClient()
+  },
+}
 
 const PERSIST_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 
