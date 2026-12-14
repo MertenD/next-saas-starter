@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server"
-import { EntityContainer, EntityHeader } from "@/components/entity-components"
+import { EntityContainer, PageHeader } from "@/components/entity-components"
 import { AdminStats } from "@/features/admin/components/admin-stats"
 import { prefetchAdminStats } from "@/features/admin/server/prefetch"
 import { requireAdmin } from "@/lib/auth-utils"
@@ -22,7 +22,7 @@ export default async function AdminPage() {
     <HydrateClient>
       <EntityContainer
         header={
-          <EntityHeader title={t("title")} description={t("description")} />
+          <PageHeader title={t("title")} description={t("description")} />
         }
       >
         <AdminStats />

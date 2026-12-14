@@ -3,7 +3,11 @@
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import type * as React from "react"
-import { EmptyView, ErrorView } from "@/components/entity-components"
+import {
+  EmptyView,
+  ErrorView,
+  NoResultsView,
+} from "@/components/entity-components"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -73,7 +77,7 @@ export function CustomersTable() {
   const t = useTranslations("pagination")
   const format = useFormatter()
   const { data, isPending, isError, isFetching, refetch } = useCustomers()
-  const [, setParams] = useCustomersParams()
+  const [params, setParams] = useCustomersParams()
 
   if (isPending) {
     return (
@@ -90,6 +94,15 @@ export function CustomersTable() {
 
   if (isError) {
     return <ErrorView onRetry={() => refetch()} />
+  }
+
+  if (data.items.length === 0 && (params.search || params.status !== "all")) {
+    return (
+      <NoResultsView
+        query={params.search}
+        onReset={() => setParams({ search: "", status: "all", page: 1 })}
+      />
+    )
   }
 
   if (data.items.length === 0) {

@@ -25,6 +25,6 @@ export const config = {
   // (ECONNRESET). Inngest aborts requests on timeouts and retries. The route
   // creates its own request id (`withRequestLogging`).
   matcher: [
-    "/((?!_next/static|_next/image|api/inngest|monitoring|favicon.ico|sw.js|logos/).*)",
+    "/((?!_next/static|_next/image|api/inngest|monitoring|icon.svg|apple-icon|sw.js|logos/).*)",
   ],
 }

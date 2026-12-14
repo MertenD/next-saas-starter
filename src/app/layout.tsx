@@ -5,11 +5,12 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages } from "next-intl/server"
 import PlausibleProvider from "next-plausible"
+import { ThemeProvider } from "next-themes"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import type React from "react"
-import { Toaster } from "sonner"
 import { PwaRegister } from "@/components/pwa-register"
-import { APP_DESCRIPTION, APP_NAME } from "@/config/constants"
+import { ThemedToaster } from "@/components/themed-toaster"
+import { APP_DESCRIPTION, APP_NAME, THEME_COLOR } from "@/config/constants"
 import { TRPCReactProvider } from "@/trpc/client"
 
 const inter = Inter({
@@ -23,9 +24,12 @@ const geistMono = Geist_Mono({
 })
 
 export const viewport: Viewport = {
-  themeColor: "#ff385c",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
+  // Android Chrome resizes the page for the keyboard instead of panning it.
+  // iOS needs `useFitAboveKeyboard` on top.
+  interactiveWidget: "resizes-content",
 }
 
 export const metadata: Metadata = {
@@ -50,7 +54,7 @@ export default async function RootLayout({
     <TRPCReactProvider>
       <NuqsAdapter>
         {children}
-        <Toaster />
+        <ThemedToaster />
         <PwaRegister />
         {process.env.NODE_ENV !== "production" && <ReactQueryDevtools />}
       </NuqsAdapter>
@@ -58,15 +62,27 @@ export default async function RootLayout({
   )
 
   return (
-    <html lang={locale} className={`${inter.variable} ${geistMono.variable}`}>
+    // next-themes sets the class on <html> before React loads
+    <html
+      lang={locale}
+      className={`${inter.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          {plausibleSrc ? (
-            <PlausibleProvider src={plausibleSrc}>{app}</PlausibleProvider>
-          ) : (
-            app
-          )}
-        </NextIntlClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            {plausibleSrc ? (
+              <PlausibleProvider src={plausibleSrc}>{app}</PlausibleProvider>
+            ) : (
+              app
+            )}
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

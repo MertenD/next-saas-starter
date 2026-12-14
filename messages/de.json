@@ -36,6 +36,11 @@
       "copy": "Kopieren",
       "copied": "Kopiert",
       "failed": "Kopieren in die Zwischenablage nicht möglich."
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "description": "Diese Seite gibt es nicht oder sie wurde verschoben.",
+      "home": "Zur Startseite"
     }
   },
   "sidebar": {
@@ -281,6 +286,12 @@
         "label": "Sprache der Benutzeroberfläche",
         "en": "Englisch",
         "de": "Deutsch"
+      },
+      "appearance": {
+        "title": "Erscheinungsbild",
+        "light": "Hell",
+        "dark": "Dunkel",
+        "system": "Wie dein Gerät"
       }
     },
     "sections": {
@@ -629,7 +640,13 @@
     "errorDescription": "Die Daten konnten nicht geladen werden. Bitte versuche es erneut.",
     "retry": "Erneut versuchen",
     "emptyTitle": "Noch nichts vorhanden",
-    "close": "Schließen"
+    "close": "Schließen",
+    "pagination": "Seitennavigation",
+    "goToPage": "Zu Seite {page}",
+    "noResultsTitle": "Keine Treffer",
+    "noResultsDescription": "Nichts passt zu „{query}“.",
+    "noResultsFiltered": "Nichts passt zu diesen Filtern.",
+    "resetSearch": "Suche zurücksetzen"
   },
   "billing": {
     "plans": {

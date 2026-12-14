@@ -36,6 +36,11 @@
       "copy": "Copy",
       "copied": "Copied",
       "failed": "Could not copy to the clipboard."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "This page does not exist or was moved.",
+      "home": "Back to the start"
     }
   },
   "sidebar": {
@@ -281,6 +286,12 @@
         "label": "Interface Language",
         "en": "English",
         "de": "German"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Like your device"
       }
     },
     "sections": {
@@ -629,7 +640,13 @@
     "errorDescription": "The data could not be loaded. Please try again.",
     "retry": "Try again",
     "emptyTitle": "Nothing here yet",
-    "close": "Close"
+    "close": "Close",
+    "pagination": "Pagination",
+    "goToPage": "Go to page {page}",
+    "noResultsTitle": "No matches",
+    "noResultsDescription": "Nothing matches “{query}”.",
+    "noResultsFiltered": "Nothing matches these filters.",
+    "resetSearch": "Reset search"
   },
   "billing": {
     "plans": {

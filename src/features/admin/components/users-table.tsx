@@ -1,7 +1,11 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
-import { EmptyView, ErrorView } from "@/components/entity-components"
+import {
+  EmptyView,
+  ErrorView,
+  NoResultsView,
+} from "@/components/entity-components"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -22,7 +26,7 @@ export function UsersTable() {
   const t = useTranslations("admin.users")
   const format = useFormatter()
   const { data, isPending, isError, isFetching, refetch } = useAdminUsers()
-  const [, setParams] = useAdminUsersParams()
+  const [params, setParams] = useAdminUsersParams()
 
   if (isPending) {
     return (
@@ -36,6 +40,15 @@ export function UsersTable() {
 
   if (isError) {
     return <ErrorView onRetry={() => refetch()} />
+  }
+
+  if (data.items.length === 0 && params.search) {
+    return (
+      <NoResultsView
+        query={params.search}
+        onReset={() => setParams({ search: "", page: 1 })}
+      />
+    )
   }
 
   if (data.items.length === 0) {

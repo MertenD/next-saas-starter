@@ -18,6 +18,7 @@ import {
 } from "@/features/demo/ai/model/chat-session"
 import { UpgradeDialog } from "@/features/subscriptions/components/upgrade-dialog"
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription"
+import { useFitAboveKeyboard } from "@/hooks/use-fit-above-keyboard"
 
 /** One chat. Remounted (via `key`) for every new chat id; `useAiChat` then gets the `Chat` of that id. */
 function ChatSessionView({
@@ -41,6 +42,8 @@ function ChatSessionView({
     error,
   } = useAiChat(session)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useFitAboveKeyboard(rootRef)
   // Id of the user message being edited inline (ArrowUp in the empty composer or the pencil button).
   const [editingId, setEditingId] = useState<string | null>(null)
 
@@ -77,7 +80,7 @@ function ChatSessionView({
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
+    <div ref={rootRef} className="flex h-full w-full flex-col bg-background">
       <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
         <div className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
           <span className="hidden sm:inline">{t("streamIdLabel")}</span>

@@ -4,6 +4,9 @@ import type { Locale } from "@/config/model/locale"
 export const APP_NAME = "SaaS Starter"
 export const APP_DESCRIPTION = "A production-ready Next.js SaaS template"
 
+/** Brand tone for icons, the browser bar and the social image (`--ring` in `globals.css`). */
+export const THEME_COLOR = "#ff385c"
+
 /** Shared pagination defaults/limits for any paginated list (tRPC list procedures, table hooks, etc.). */
 export const PAGINATION = {
   DEFAULT_PAGE: 1,

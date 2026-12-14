@@ -78,7 +78,7 @@ Both take `isLoading` (pass a mutation's `isPending`) and never auto-close - clo
 
 ## List pages: entity components
 
-`src/components/entity-components.tsx` holds the presentational building blocks for list pages: `EntityHeader` (title + optional "new" button), `EntityContainer` (page layout with `header`, `search` and `pagination` slots), `EntitySearch`, `EntityPagination`, and the two state views `EmptyView` (always takes an `action`, per the empty-state rule) and `ErrorView` (retry button). Loading states stay feature-specific (a skeleton shaped like your content, see `CustomersTable`). Their texts live in the `entity` i18n namespace. `src/hooks/use-entity-search.ts` is the matching debounced search hook for URL-backed `search` params.
+`src/components/entity-components.tsx` holds the presentational building blocks for list pages: `PageHeader` (title + optional actions), `EntityContainer` (page layout with `header`, `search` and `pagination` slots), `EntitySearch`, `EntityPagination`, and the two state views `EmptyView` (always takes an `action`, per the empty-state rule), `NoResultsView` (search or filter without a hit) and `ErrorView` (retry button). Loading states stay feature-specific (a skeleton shaped like your content, see `CustomersTable`). Their texts live in the `entity` i18n namespace. `src/hooks/use-entity-search.ts` is the matching debounced search hook for URL-backed `search` params.
 
 They are deliberately data-agnostic: you bring the query and the params hook. See the [Pagination demo](./demos/pagination.md) for the full wiring, including server-side prefetching.
 

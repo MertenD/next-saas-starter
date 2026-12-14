@@ -16,7 +16,7 @@ export default async function AiDemoPage() {
   const t = await getTranslations("demo.ai")
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col gap-4 p-6">
+    <div data-fill-viewport className="flex min-h-0 flex-1 flex-col gap-4 p-6">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="font-bold text-2xl">{t("heading")}</h1>

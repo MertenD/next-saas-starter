@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { APP_DESCRIPTION, APP_NAME } from "@/config/constants"
+import { APP_DESCRIPTION, APP_NAME, THEME_COLOR } from "@/config/constants"
 
 export const alt = APP_NAME
 export const size = { width: 1200, height: 630 }
@@ -25,7 +25,7 @@ export default function OpengraphImage() {
           width: 96,
           height: 96,
           borderRadius: 48,
-          background: "#ff385c",
+          background: THEME_COLOR,
           marginBottom: 48,
         }}
       />

@@ -5,10 +5,9 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   PackageOpenIcon,
-  PlusIcon,
   SearchIcon,
+  SearchXIcon,
 } from "lucide-react"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
 import type React from "react"
 import { Button } from "@/components/ui/button"
@@ -20,6 +19,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
+import { getPageItems } from "@/lib/pagination"
 
 /*
  * Reusable building blocks for list/"entity" pages (header + search +
@@ -29,50 +29,27 @@ import { Input } from "@/components/ui/input"
  * `/demo/pagination`).
  */
 
-type EntityHeaderProps = {
-  title: string
-  description?: string
-  disabled?: boolean
-  isCreating?: boolean
-} & (
-  | { onNew: () => void; newButtonHref?: never; newButtonLabel: string }
-  | { newButtonHref: string; onNew?: never; newButtonLabel: string }
-  | { onNew?: never; newButtonHref?: never; newButtonLabel?: never }
-)
+type PageHeaderProps = {
+  title: React.ReactNode
+  description?: React.ReactNode
+  /** Buttons on the right, they wrap below the title when space is tight. */
+  actions?: React.ReactNode
+}
 
-/** Page title + optional description, with an optional "new" button (click handler *or* link). */
-export function EntityHeader({
-  title,
-  description,
-  newButtonLabel,
-  disabled,
-  isCreating,
-  onNew,
-  newButtonHref,
-}: EntityHeaderProps) {
+/** The heading of a dashboard page: same size, weight and spacing everywhere. */
+export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <div className="flex flex-row items-center justify-between gap-x-4">
-      <div className="flex flex-col">
-        <h1 className="font-bold text-2xl">{title}</h1>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="break-words font-bold text-2xl">{title}</h1>
         {description && (
-          <p className="mt-1 text-body-sm text-muted-foreground">
+          <div className="mt-1 text-body-sm text-muted-foreground">
             {description}
-          </p>
+          </div>
         )}
       </div>
-      {onNew && !newButtonHref && (
-        <Button disabled={isCreating || disabled} size="sm" onClick={onNew}>
-          <PlusIcon />
-          {newButtonLabel}
-        </Button>
-      )}
-      {newButtonHref && !onNew && (
-        <Button size="sm" asChild>
-          <Link href={newButtonHref} prefetch>
-            <PlusIcon />
-            {newButtonLabel}
-          </Link>
-        </Button>
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
       )}
     </div>
   )
@@ -139,7 +116,10 @@ type EntityPaginationProps = {
   disabled?: boolean
 }
 
-/** Previous/next pagination with a "Page x of y" label and an optional result count. */
+/**
+ * Result count, page numbers with previous and next. The buttons are hidden
+ * when there is only one page.
+ */
 export function EntityPagination({
   page,
   totalPages,
@@ -151,34 +131,94 @@ export function EntityPagination({
   const pages = Math.max(1, totalPages)
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+    <nav
+      aria-label={t("pagination")}
+      className="flex flex-col items-center justify-between gap-3 sm:flex-row"
+    >
       <p className="text-body-sm text-muted-foreground">
         {totalCount !== undefined && t("resultsCount", { count: totalCount })}
       </p>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page <= 1 || disabled}
-          onClick={() => onPageChange(Math.max(1, page - 1))}
-        >
-          <ChevronLeftIcon />
-          {t("previous")}
-        </Button>
-        <span className="px-2 text-body-sm text-muted-foreground">
-          {t("pageOf", { page, totalPages: pages })}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page >= pages || disabled}
-          onClick={() => onPageChange(Math.min(pages, page + 1))}
-        >
-          {t("next")}
-          <ChevronRightIcon />
-        </Button>
-      </div>
-    </div>
+      {pages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={t("previous")}
+            disabled={page <= 1 || disabled}
+            onClick={() => onPageChange(Math.max(1, page - 1))}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          {/* On phones the label replaces the numbers */}
+          <span className="px-2 text-body-sm text-muted-foreground sm:hidden">
+            {t("pageOf", { page, totalPages: pages })}
+          </span>
+          {getPageItems(page, pages).map((item) =>
+            typeof item === "number" ? (
+              <Button
+                key={item}
+                variant={item === page ? "default" : "ghost"}
+                size="icon-sm"
+                className="hidden sm:inline-flex"
+                aria-label={t("goToPage", { page: item })}
+                aria-current={item === page ? "page" : undefined}
+                disabled={disabled}
+                onClick={() => onPageChange(item)}
+              >
+                {item}
+              </Button>
+            ) : (
+              <span
+                key={item}
+                aria-hidden
+                className="hidden px-1 text-muted-foreground sm:inline"
+              >
+                ...
+              </span>
+            ),
+          )}
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={t("next")}
+            disabled={page >= pages || disabled}
+            onClick={() => onPageChange(Math.min(pages, page + 1))}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
+      )}
+    </nav>
+  )
+}
+
+/** A search or filter without a hit, which is not the same as "nothing yet". */
+export function NoResultsView({
+  query,
+  onReset,
+}: {
+  query?: string
+  onReset: () => void
+}) {
+  const t = useTranslations("entity")
+
+  return (
+    <Empty className="border">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <SearchXIcon />
+        </EmptyMedia>
+        <EmptyTitle>{t("noResultsTitle")}</EmptyTitle>
+        <EmptyDescription className="break-words">
+          {query
+            ? t("noResultsDescription", { query })
+            : t("noResultsFiltered")}
+        </EmptyDescription>
+      </EmptyHeader>
+      <Button variant="outline" onClick={onReset}>
+        {t("resetSearch")}
+      </Button>
+    </Empty>
   )
 }
 

@@ -216,6 +216,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* No rubber banding: it drags a sticky header along on phones. This also
+     turns off pull to refresh. */
+  html {
+    overscroll-behavior-y: none;
+  }
   body {
     @apply bg-background text-foreground;
   }

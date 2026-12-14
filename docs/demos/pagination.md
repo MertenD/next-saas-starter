@@ -4,7 +4,7 @@
 
 ## What this demonstrates
 
-A customers table (mock data) that doubles as the reference for list pages. It is a fully server-driven data table: pagination, search, filtering and sorting are all resolved server-side against a validated input shape (not by filtering a client-side array), and the entire table state lives in the URL via [nuqs](https://nuqs.47ng.com/) - making it shareable, bookmarkable, and durable across a refresh or the browser back button, unlike a typical `useState`-driven table. It is built from the reusable entity components (`src/components/entity-components.tsx`: `EntityHeader`, `EntityContainer`, `EntitySearch`, `EntityPagination`, `ErrorView`, `EmptyView`) and `useEntitySearch`, and the first page is prefetched on the server.
+A customers table (mock data) that doubles as the reference for list pages. It is a fully server-driven data table: pagination, search, filtering and sorting are all resolved server-side against a validated input shape (not by filtering a client-side array), and the entire table state lives in the URL via [nuqs](https://nuqs.47ng.com/) - making it shareable, bookmarkable, and durable across a refresh or the browser back button, unlike a typical `useState`-driven table. It is built from the reusable entity components (`src/components/entity-components.tsx`: `PageHeader`, `EntityContainer`, `EntitySearch`, `EntityPagination`, `ErrorView`, `EmptyView`) and `useEntitySearch`, and the first page is prefetched on the server.
 
 ## Key files
 

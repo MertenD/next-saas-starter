@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
-import { EntityContainer, EntityHeader } from "@/components/entity-components"
+import { EntityContainer, PageHeader } from "@/components/entity-components"
 import { CustomersContainer } from "@/features/demo/pagination/components/customers-container"
 import { customersParamsLoader } from "@/features/demo/pagination/server/params-loader"
 import { prefetchCustomers } from "@/features/demo/pagination/server/prefetch"
@@ -34,7 +34,7 @@ export default async function PaginationDemoPage({
     <HydrateClient>
       <EntityContainer
         header={
-          <EntityHeader title={t("title")} description={t("description")} />
+          <PageHeader title={t("title")} description={t("description")} />
         }
       >
         <CustomersContainer />

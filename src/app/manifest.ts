@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next"
-import { APP_DESCRIPTION, APP_NAME } from "@/config/constants"
+import { APP_DESCRIPTION, APP_NAME, THEME_COLOR } from "@/config/constants"
 
 /**
  * Web app manifest, served at `/manifest.webmanifest` by Next.js. Together
  * with the service worker (`public/sw.js`, registered by
  * `src/components/pwa-register.tsx`) this makes the app installable.
- * Icons are generated on the fly by `src/app/api/pwa-icon/route.tsx` - swap
- * that route for static PNGs in `public/` once you have real brand assets.
+ * The PNG icons are rendered by `src/app/api/pwa-icon/route.tsx` from the
+ * mark in `src/config/brand.ts`.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -16,12 +16,15 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#ff385c",
+    theme_color: THEME_COLOR,
     orientation: "portrait",
     icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/api/pwa-icon?size=192", sizes: "192x192", type: "image/png" },
+      { src: "/api/pwa-icon?size=512", sizes: "512x512", type: "image/png" },
       {
-        src: "/api/pwa-icon?size=512",
+        // Android crops it to its own shape, so it has no corners of its own
+        src: "/api/pwa-icon?size=512&maskable=1",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

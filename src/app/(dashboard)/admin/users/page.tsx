@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
-import { EntityContainer, EntityHeader } from "@/components/entity-components"
+import { EntityContainer, PageHeader } from "@/components/entity-components"
 import { UsersContainer } from "@/features/admin/components/users-container"
 import { adminUsersParamsLoader } from "@/features/admin/server/params-loader"
 import { prefetchAdminUsers } from "@/features/admin/server/prefetch"
@@ -30,7 +30,7 @@ export default async function AdminUsersPage({
     <HydrateClient>
       <EntityContainer
         header={
-          <EntityHeader title={t("title")} description={t("description")} />
+          <PageHeader title={t("title")} description={t("description")} />
         }
       >
         <UsersContainer />
