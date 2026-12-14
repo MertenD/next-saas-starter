@@ -25,7 +25,15 @@ export default async function PricingPage() {
         <PricingTable
           renderAction={(plan) => (
             <Button asChild variant={plan.highlighted ? "default" : "outline"}>
-              <Link href={session ? "/settings?tab=subscription" : "/signup"}>
+              <Link
+                href={
+                  session
+                    ? "/settings?tab=subscription"
+                    : plan.id === "pro"
+                      ? "/signup?plan=pro"
+                      : "/signup"
+                }
+              >
                 {t(session ? "actions.managePlan" : "actions.getStarted")}
               </Link>
             </Button>

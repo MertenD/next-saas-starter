@@ -41,15 +41,6 @@ const nextConfig: NextConfig = {
   // so no manual useMemo/useCallback is needed for render performance.
   // Requires `babel-plugin-react-compiler`. See docs/frontend.md.
   reactCompiler: true,
-  async redirects() {
-    return [
-      {
-        source: "/",
-        destination: "/dashboard",
-        permanent: false,
-      },
-    ]
-  },
   devIndicators: false,
   // Lets a phone in the home network open the dev server by IP. Without it
   // Next.js blocks the dev scripts for that origin: the page never hydrates,

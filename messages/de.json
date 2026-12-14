@@ -700,7 +700,8 @@
     "placeholder": {
       "title": "Beispieldaten",
       "description": "Diese Angaben sind Platzhalter. Trage vor dem Start die Daten des Betreibers in src/config/legal.ts ein."
-    }
+    },
+    "signIn": "Anmelden"
   },
   "globalError": {
     "title": "Etwas ist schiefgelaufen",
@@ -873,5 +874,11 @@
     "support": "Klappt es wieder nicht, schreib uns an <link>{email}</link>.",
     "supportSubject": "Problem beim Löschen meines Kontos",
     "newLink": "Zu den Datenschutz-Einstellungen"
+  },
+  "landing": {
+    "signIn": "Anmelden",
+    "title": "Willkommen bei {app}",
+    "startFree": "Kostenlos starten",
+    "startPro": "Mit Pro starten"
   }
 }

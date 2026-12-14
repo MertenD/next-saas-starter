@@ -71,7 +71,7 @@ src/
 │   │   ├── inngest/route.ts          # Inngest's Next.js serve handler - registers all functions
 │   │   ├── pwa-icon/route.tsx        # Generated placeholder PWA icons
 │   │   └── trpc/[trpc]/route.ts      # tRPC fetch adapter for the whole appRouter
-│   └── layout.tsx                    # Root layout: fonts, next-intl, TRPC provider, Plausible, devtools ("/" redirects to /dashboard via next.config.ts)
+│   └── layout.tsx                    # Root layout: fonts, next-intl, TRPC provider, Plausible, devtools ("/" is the public start page, `src/app/page.tsx`, signed-in users go on to /dashboard)
 ├── components/
 │   ├── ui/                           # shadcn/ui primitives (see frontend.md)
 │   ├── app-shell.tsx                 # Dashboard shell wrapping the sidebar nav

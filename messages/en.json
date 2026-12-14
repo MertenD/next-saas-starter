@@ -700,7 +700,8 @@
     "placeholder": {
       "title": "Example data",
       "description": "These details are placeholders. Before going live, fill in src/config/legal.ts with the data of the operator."
-    }
+    },
+    "signIn": "Sign in"
   },
   "globalError": {
     "title": "Something went wrong",
@@ -873,5 +874,11 @@
     "support": "If it fails again, write to us at <link>{email}</link>.",
     "supportSubject": "Problem deleting my account",
     "newLink": "Go to privacy settings"
+  },
+  "landing": {
+    "signIn": "Sign in",
+    "title": "Welcome to {app}",
+    "startFree": "Start for free",
+    "startPro": "Start with Pro"
   }
 }
