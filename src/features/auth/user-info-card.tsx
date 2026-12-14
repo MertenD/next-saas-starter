@@ -1,21 +1,27 @@
 "use client"
 
-import { CreditCardIcon, LogOutIcon } from "lucide-react"
+import { CreditCardIcon, LogOutIcon, SettingsIcon } from "lucide-react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useDashboard } from "@/components/dashboard-context"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { useSidebar } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSignOut } from "@/features/auth/hooks/use-sign-out"
 import { PlanBadge } from "@/features/subscriptions/components/plan-badge"
 import { UpgradeButton } from "@/features/subscriptions/components/upgrade-button"
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription"
+import { cn } from "@/lib/utils"
 
 export default function UserInfoCard() {
   const signOut = useSignOut()
   const { user } = useDashboard()
   const t = useTranslations("auth.userInfo")
+  const tSidebar = useTranslations("sidebar")
+  const inSettings = usePathname().startsWith("/settings")
+  const { setOpenMobile } = useSidebar()
   const { data: subscription, isPending } = useSubscription()
 
   const displayName = user.name.split("@")[0] ?? user.name
@@ -49,6 +55,24 @@ export default function UserInfoCard() {
               className="h-8 w-full justify-start gap-2 px-2 text-xs font-medium"
             />
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-8 w-full justify-start gap-2 px-2 text-xs font-medium",
+              inSettings && "bg-accent",
+            )}
+            asChild
+          >
+            <Link
+              href="/settings"
+              aria-current={inSettings ? "page" : undefined}
+              onClick={() => setOpenMobile(false)}
+            >
+              <SettingsIcon className="h-4 w-4" />
+              {tSidebar("nav.settings")}
+            </Link>
+          </Button>
           <Button
             variant="ghost"
             size="sm"

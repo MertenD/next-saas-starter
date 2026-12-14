@@ -43,7 +43,6 @@ type NavItem = {
 
 const MAIN_ITEMS: NavItem[] = [
   { titleKey: "nav.dashboard", icon: HomeIcon, url: "/dashboard" },
-  { titleKey: "nav.settings", icon: SettingsIcon, url: "/settings" },
 ]
 
 /** Only rendered for users with the admin role (see `useDashboard().user.role`). */
@@ -164,8 +163,18 @@ export default function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="bg-card p-4 group-data-[collapsible=icon]:hidden">
-        <UserInfoCard />
+      <SidebarFooter className="bg-card p-4 group-data-[collapsible=icon]:p-2">
+        <div className="group-data-[collapsible=icon]:hidden">
+          <UserInfoCard />
+        </div>
+        {/* The card is hidden when collapsed, settings stay reachable */}
+        <SidebarMenu className="hidden group-data-[collapsible=icon]:flex">
+          <NavLink
+            url="/settings"
+            icon={SettingsIcon}
+            title={t("nav.settings")}
+          />
+        </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
