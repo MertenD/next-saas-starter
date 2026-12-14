@@ -22,3 +22,18 @@ export const LEGAL = {
   /** Where the app is hosted, named as a recipient of the data in the privacy policy. */
   hostingProvider: "Your hosting provider",
 } as const
+
+/** Whether some of the values above are still the shipped examples. */
+export function hasLegalPlaceholders(legal: typeof LEGAL = LEGAL): boolean {
+  const values: string[] = [
+    legal.operatorName,
+    ...legal.addressLines,
+    legal.privacyEmail,
+    legal.contactEmail,
+    legal.representative,
+    legal.hostingProvider,
+  ]
+  return values.some((value) =>
+    /example|jane doe|your hosting provider/i.test(value),
+  )
+}

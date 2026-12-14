@@ -10,16 +10,19 @@ import { authClient } from "@/lib/auth-client"
 
 /**
  * Starts the Polar checkout of the Pro plan (redirects the browser). Use it through
- * `UpgradeButton`, which also blocks unverified email addresses.
+ * `UpgradeButton` or the `/upgrade` page, which also block unverified email addresses.
  */
 export function useCheckout() {
   const t = useTranslations("billing.errors")
   const plausible = usePlausible<PlausibleEvents>()
 
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (options: { returnUrl?: string } = {}) => {
       plausible("Upgrade Clicked")
-      const { error } = await authClient.checkout({ slug: PRO_CHECKOUT_SLUG })
+      const { error } = await authClient.checkout({
+        slug: PRO_CHECKOUT_SLUG,
+        ...options,
+      })
       if (error) throw new Error(error.message)
     },
     onError: () => toast.error(t("checkout")),

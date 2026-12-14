@@ -137,7 +137,10 @@
         "passwordsMismatch": "Passwords do not match"
       },
       "confirmPasswordLabel": "Confirm Password",
-      "passwordHint": "At least {min} characters"
+      "passwordHint": "At least {min} characters",
+      "proDescription": "You're starting with Pro. After signing up you go straight to the payment.",
+      "proSubmitButton": "Sign up and continue to payment",
+      "freeInstead": "Start for free instead"
     },
     "userInfo": {
       "billingLabel": "Billing",
@@ -435,6 +438,12 @@
         "busy": "The AI service is busy at the moment. Please try again in a minute.",
         "unavailable": "The AI features are not set up on this installation.",
         "generic": "The AI request failed. Please try again."
+      },
+      "preview": {
+        "title": "AI chat",
+        "description": "Ask anything and get an answer as it is written, also after a reload.",
+        "question": "How do I deploy this app?",
+        "answer": "Build the Docker image, set your environment variables and start the compose file. Want the single steps?"
       }
     },
     "inngest": {
@@ -687,6 +696,10 @@
       "register": "Register entry",
       "vatId": "VAT id",
       "note": "Replace the values in src/config/legal.ts with your own details before you go live."
+    },
+    "placeholder": {
+      "title": "Example data",
+      "description": "These details are placeholders. Before going live, fill in src/config/legal.ts with the data of the operator."
     }
   },
   "globalError": {
@@ -751,7 +764,7 @@
     },
     "verifyDialog": {
       "title": "Verify your email to upgrade",
-      "description": "You need to verify your email address before you can upgrade. Resend the verification email if you can't find it.",
+      "description": "You need to verify your email address before you can upgrade. We send you a new link, right after that you go on to the payment.",
       "resendButton": "Resend verification email",
       "cancelButton": "Cancel"
     },
@@ -770,6 +783,20 @@
       "title": "Upgrade to Pro",
       "description": "The AI chat is part of the Pro plan.",
       "cancelButton": "Not now"
+    },
+    "proStart": {
+      "title": "On to Pro",
+      "redirecting": "Taking you to the payment.",
+      "failed": "The payment could not be opened just now. Please try again.",
+      "retry": "Try again",
+      "later": "Look around for free first",
+      "verifyTitle": "Confirm your email",
+      "verifyDescription": "We sent a link to {email}. As soon as you open it, you go straight on to the payment.",
+      "resend": "Send the link again",
+      "verified": "Already confirmed? Continue to payment"
+    },
+    "preview": {
+      "comparePlans": "Compare plans"
     }
   },
   "emails": {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
+import { LegalPlaceholderNotice } from "@/components/legal-placeholder-notice"
 import { env } from "@/config/env"
 import { LEGAL } from "@/config/legal"
 import { getEnabledOAuthProviders } from "@/lib/oauth-providers"
@@ -41,6 +42,7 @@ export default async function PrivacyPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-display-lg">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
+        <LegalPlaceholderNotice />
       </header>
 
       <section className="flex flex-col gap-2">

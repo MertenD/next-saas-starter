@@ -117,3 +117,9 @@ The app assumes exactly one paid plan: any active subscription means `pro`. For 
 - **Usage limits** and usage-based billing.
 - **Webhooks and a local subscription table.** Every plan check is a live Polar request (cached per request only), which counts against [Polar's API rate limits](https://polar.sh/docs/api-reference/2027-01/introduction). If you add webhooks, note that the installed Polar SDK is old: going by its code it verifies only the older signature scheme, so upgrade it first.
 - **Per-organization plans.** Plans belong to a user.
+
+## Start with Pro and the free preview
+
+- `/signup?plan=pro` creates the account and leads to `/upgrade` (`src/app/upgrade/page.tsx`). With Resend configured (or in development) the user confirms the email first, the link comes back to `/upgrade`. Then the checkout opens. A paid checkout returns to `POLAR_SUCCESS_URL`, "back" to `/dashboard`. Without a session `/upgrade` goes through `/login?next=/upgrade`.
+- On the free plan a Pro page shows `ProFeaturePreview` (`src/features/subscriptions/components/`) instead of the feature, see `AiChatPreview`. It is only an explanation, the gate stays on the server.
+

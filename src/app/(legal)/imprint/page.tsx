@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
+import { LegalPlaceholderNotice } from "@/components/legal-placeholder-notice"
 import { LEGAL } from "@/config/legal"
 
 /**
@@ -13,6 +14,7 @@ export default async function ImprintPage() {
   return (
     <article className="flex flex-col gap-6">
       <h1 className="text-display-lg">{t("title")}</h1>
+      <LegalPlaceholderNotice />
 
       <section className="flex flex-col gap-1">
         <h2 className="text-title-md">{t("operator")}</h2>

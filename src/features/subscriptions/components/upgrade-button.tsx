@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { useCheckout } from "@/features/subscriptions/hooks/use-billing-actions"
+import { UPGRADE_PATH } from "@/features/subscriptions/model/pro-start"
 import { useResendVerificationEmail } from "@/features/user/hooks/use-resend-verification-email"
 
 type UpgradeButtonProps = Omit<
@@ -37,7 +38,8 @@ export function UpgradeButton({
   const t = useTranslations("billing")
   const { user, polarEnabled, emailEnabled } = useDashboard()
   const checkout = useCheckout()
-  const resend = useResendVerificationEmail()
+  // The link of the new email confirms and opens the checkout right away
+  const resend = useResendVerificationEmail(UPGRADE_PATH)
   const [verifyDialogOpen, setVerifyDialogOpen] = useState(false)
 
   if (!polarEnabled) return null
@@ -53,7 +55,7 @@ export function UpgradeButton({
             setVerifyDialogOpen(true)
             return
           }
-          checkout.mutate()
+          checkout.mutate({})
         }}
       >
         {checkout.isPending ? <Spinner /> : <SparklesIcon />}
@@ -76,7 +78,11 @@ export function UpgradeButton({
             </Button>
             <Button
               disabled={resend.isPending}
-              onClick={() => resend.mutate(user.email)}
+              onClick={() =>
+                resend.mutate(user.email, {
+                  onSuccess: () => setVerifyDialogOpen(false),
+                })
+              }
             >
               {resend.isPending && <Spinner />}
               {t("verifyDialog.resendButton")}

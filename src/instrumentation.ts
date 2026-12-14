@@ -11,6 +11,21 @@ import { REQUEST_ID_HEADER } from "@/lib/logging/request-id"
  * unless it is actually configured.
  */
 export async function register() {
+  if (
+    process.env.NEXT_RUNTIME === "nodejs" &&
+    process.env.NODE_ENV === "production"
+  ) {
+    const [{ hasLegalPlaceholders }, { logger }] = await Promise.all([
+      import("@/config/legal"),
+      import("@/lib/logging/logger"),
+    ])
+    if (hasLegalPlaceholders()) {
+      logger.warn(
+        "The imprint and privacy policy still show example data, fill in src/config/legal.ts",
+      )
+    }
+  }
+
   if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return
 
   if (process.env.NEXT_RUNTIME === "nodejs") {

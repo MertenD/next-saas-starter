@@ -4,8 +4,15 @@ import { toast } from "sonner"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { authClient } from "@/lib/auth-client"
 
-/** Re-sends the email verification link via Better Auth. Used by `EmailVerificationBanner` and the account settings page. */
-export const useResendVerificationEmail = () => {
+/**
+ * Re-sends the email verification link via Better Auth. Used by
+ * `EmailVerificationBanner`, the account settings page, `/upgrade` and
+ * `UpgradeButton` (the last two lead on to the checkout). The link leads to
+ * `callbackURL` once the address is confirmed.
+ */
+export const useResendVerificationEmail = (
+  callbackURL = "/settings?tab=account",
+) => {
   const t = useTranslations("settings.account.verification")
   const getErrorMessage = useErrorMessage()
 
@@ -13,7 +20,7 @@ export const useResendVerificationEmail = () => {
     mutationFn: async (email: string) => {
       const { data, error } = await authClient.sendVerificationEmail({
         email,
-        callbackURL: "/settings?tab=account",
+        callbackURL,
       })
       if (error) throw new Error(getErrorMessage(error))
       return data

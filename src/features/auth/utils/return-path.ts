@@ -1,7 +1,8 @@
 import { DELETE_ACCOUNT_PATH } from "@/features/privacy/model/account-deletion"
+import { UPGRADE_PATH } from "@/features/subscriptions/model/pro-start"
 
 /** The pages sign-in may lead back to, through `/login?next=`. */
-const RETURN_PATHS: readonly string[] = [DELETE_ACCOUNT_PATH]
+const RETURN_PATHS: readonly string[] = [DELETE_ACCOUNT_PATH, UPGRADE_PATH]
 
 /** Only serves to parse relative paths, nothing is ever sent there. */
 const PARSE_ORIGIN = "http://app.invalid"

@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input"
 import { PASSWORD_MIN_LENGTH } from "@/config/model/password"
 import { isEmailError } from "@/features/auth/model/auth-errors"
 import { OAuthButtons } from "@/features/auth/oauth-buttons"
+import { UPGRADE_PATH } from "@/features/subscriptions/model/pro-start"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import type { PlausibleEvents } from "@/lib/analytics"
 import { authClient } from "@/lib/auth-client"
@@ -37,9 +38,16 @@ import type { OAuthProvider } from "@/lib/oauth-providers"
 
 type RegisterFormProps = {
   oauthProviders: OAuthProvider[]
+  /** From "Start with Pro": after the sign-up straight on to the payment. */
+  startWithPro?: boolean
 }
 
-export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
+export default function RegisterForm({
+  oauthProviders,
+  startWithPro = false,
+}: RegisterFormProps) {
+  // Also the target of the confirmation email's link
+  const afterSignUp = startWithPro ? UPGRADE_PATH : "/dashboard"
   const router = useRouter()
   const plausible = usePlausible<PlausibleEvents>()
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null)
@@ -82,12 +90,12 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
         name: values.name,
         email: values.email,
         password: values.password,
-        callbackURL: "/dashboard",
+        callbackURL: afterSignUp,
       },
       {
         onSuccess: () => {
           plausible("Sign Up")
-          router.push("/dashboard")
+          router.push(afterSignUp)
         },
         onError: (context) => {
           const message = getErrorMessage(context.error)
@@ -106,7 +114,7 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
     setOauthLoading(provider)
     plausible("Sign Up")
     await authClient.signIn.social(
-      { provider, callbackURL: "/dashboard" },
+      { provider, callbackURL: afterSignUp },
       {
         onError: (ctx) => {
           toast.error(getErrorMessage(ctx.error))
@@ -123,7 +131,9 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
       <Card>
         <CardHeader className="text-center">
           <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
+          <CardDescription>
+            {t(startWithPro ? "proDescription" : "description")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -213,7 +223,7 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
                     )}
                   />
                   <Button type="submit" className="w-full" disabled={isPending}>
-                    {t("submitButton")}
+                    {t(startWithPro ? "proSubmitButton" : "submitButton")}
                   </Button>
                 </div>
                 <p className="text-center text-body-sm text-muted-foreground">
@@ -226,6 +236,16 @@ export default function RegisterForm({ oauthProviders }: RegisterFormProps) {
                   </Link>
                   .
                 </p>
+                {startWithPro && (
+                  <div className="text-center text-sm">
+                    <Link
+                      href="/signup"
+                      className="underline underline-offset-4"
+                    >
+                      {t("freeInstead")}
+                    </Link>
+                  </div>
+                )}
                 <div className="text-center text-sm">
                   {t("alreadyHaveAccount")}{" "}
                   <Link href="/login" className="underline underline-offset-4">

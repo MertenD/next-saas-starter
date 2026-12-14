@@ -137,7 +137,10 @@
         "passwordsMismatch": "Die Passwörter stimmen nicht überein"
       },
       "confirmPasswordLabel": "Passwort bestätigen",
-      "passwordHint": "Mindestens {min} Zeichen"
+      "passwordHint": "Mindestens {min} Zeichen",
+      "proDescription": "Du startest mit Pro. Nach der Registrierung geht es direkt zur Zahlung.",
+      "proSubmitButton": "Registrieren und weiter zur Zahlung",
+      "freeInstead": "Lieber erst kostenlos starten"
     },
     "userInfo": {
       "billingLabel": "Abrechnung",
@@ -435,6 +438,12 @@
         "busy": "Der KI-Dienst ist gerade ausgelastet. Versuch es in einer Minute noch einmal.",
         "unavailable": "Die KI-Funktionen sind in dieser Installation nicht eingerichtet.",
         "generic": "Die KI-Anfrage ist fehlgeschlagen. Bitte versuch es noch einmal."
+      },
+      "preview": {
+        "title": "KI-Chat",
+        "description": "Frag, was du willst, und lies die Antwort, während sie entsteht, auch nach einem Neuladen.",
+        "question": "Wie bringe ich diese App online?",
+        "answer": "Baue das Docker-Image, setze deine Umgebungsvariablen und starte die Compose-Datei. Willst du die einzelnen Schritte?"
       }
     },
     "inngest": {
@@ -687,6 +696,10 @@
       "register": "Registereintrag",
       "vatId": "USt-IdNr.",
       "note": "Ersetze die Werte in src/config/legal.ts durch deine eigenen Angaben, bevor du live gehst."
+    },
+    "placeholder": {
+      "title": "Beispieldaten",
+      "description": "Diese Angaben sind Platzhalter. Trage vor dem Start die Daten des Betreibers in src/config/legal.ts ein."
     }
   },
   "globalError": {
@@ -751,7 +764,7 @@
     },
     "verifyDialog": {
       "title": "Bestätige deine E-Mail-Adresse",
-      "description": "Vor einem Upgrade musst du deine E-Mail-Adresse bestätigen. Fordere die Bestätigungs-Mail erneut an, falls du sie nicht findest.",
+      "description": "Vor einem Upgrade musst du deine E-Mail-Adresse bestätigen. Wir schicken dir einen neuen Link, danach geht es direkt weiter zur Zahlung.",
       "resendButton": "Bestätigungs-Mail erneut senden",
       "cancelButton": "Abbrechen"
     },
@@ -770,6 +783,20 @@
       "title": "Auf Pro upgraden",
       "description": "Der KI-Chat ist Teil des Pro-Plans.",
       "cancelButton": "Jetzt nicht"
+    },
+    "proStart": {
+      "title": "Weiter zu Pro",
+      "redirecting": "Wir leiten dich zur Zahlung weiter.",
+      "failed": "Die Zahlung ließ sich gerade nicht öffnen. Versuch es noch einmal.",
+      "retry": "Erneut versuchen",
+      "later": "Erst mal kostenlos umsehen",
+      "verifyTitle": "Bestätige deine E-Mail",
+      "verifyDescription": "Wir haben dir einen Link an {email} geschickt. Sobald du ihn öffnest, geht es direkt weiter zur Zahlung.",
+      "resend": "Link erneut senden",
+      "verified": "Schon bestätigt? Weiter zur Zahlung"
+    },
+    "preview": {
+      "comparePlans": "Pläne vergleichen"
     }
   },
   "emails": {

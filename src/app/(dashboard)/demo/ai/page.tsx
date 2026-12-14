@@ -6,14 +6,19 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { env } from "@/config/env"
+import { isPaidPlan } from "@/config/model/plan"
 import { AiChat } from "@/features/demo/ai/components/ai-chat"
+import { AiChatPreview } from "@/features/demo/ai/components/ai-chat-preview"
 import { AI_MODEL } from "@/lib/ai"
-import { requireAuth } from "@/lib/auth-utils"
+import { getEnforcedPlanId, requireAuth } from "@/lib/auth-utils"
 import { navTitle } from "@/lib/page-metadata"
 
 export default async function AiDemoPage() {
-  await requireAuth()
-  const t = await getTranslations("demo.ai")
+  const { user } = await requireAuth()
+  const [t, planId] = await Promise.all([
+    getTranslations("demo.ai"),
+    getEnforcedPlanId(user.id),
+  ])
 
   return (
     <div data-fill-viewport className="flex min-h-0 flex-1 flex-col gap-4 p-6">
@@ -37,7 +42,11 @@ export default async function AiDemoPage() {
         </div>
       </div>
 
-      {!env.OPENROUTER_API_KEY ? (
+      {!isPaidPlan(planId) ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <AiChatPreview />
+        </div>
+      ) : !env.OPENROUTER_API_KEY ? (
         <Card className="border-destructive/50">
           <CardHeader>
             <CardTitle className="text-base text-destructive">
