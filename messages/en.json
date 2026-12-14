@@ -429,7 +429,13 @@
       "suggestion1": "Explain resumable streams in simple terms",
       "suggestion2": "Write a TypeScript function that debounces another function",
       "suggestion3": "Give me a short checklist for launching a SaaS product",
-      "proRequiredError": "The AI chat is part of the Pro plan."
+      "proRequiredError": "The AI chat is part of the Pro plan.",
+      "aiErrors": {
+        "quota": "The AI service has no credit or reached its limit. Please try again later, or tell the operator.",
+        "busy": "The AI service is busy at the moment. Please try again in a minute.",
+        "unavailable": "The AI features are not set up on this installation.",
+        "generic": "The AI request failed. Please try again."
+      }
     },
     "inngest": {
       "heading": "Background Jobs - Inngest",
@@ -547,6 +553,64 @@
       "noSubscription": "This user has no active subscription.",
       "activeBan": "{count, plural, one {This user has # active subscription.} other {This user has # active subscriptions.}} Banning does not cancel it in Polar: it keeps renewing, the customer is still charged and nothing is refunded. Cancel it in the Polar dashboard first if that is not what you want.",
       "activeDelete": "{count, plural, one {This user has # active subscription.} other {This user has # active subscriptions.}} Deleting the user deletes the Polar customer first, which cancels the subscription immediately and revokes the benefits. Polar does not refund automatically: if a refund is due, issue it in the Polar dashboard before you delete."
+    },
+    "costs": {
+      "title": "AI costs",
+      "description": "What OpenRouter charged for the AI requests, by feature and month, next to the revenue from Polar. Amounts in US dollars.",
+      "month": "Month",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "features": {
+        "chat": "Chat"
+      },
+      "tiles": {
+        "revenue": "Revenue (Polar)",
+        "revenueNet": "net {net}",
+        "costs": "AI costs",
+        "costsHint": "{requests, plural, one {# request} other {# requests}}",
+        "result": "Result after AI costs",
+        "resultHint": "before Polar fees and hosting",
+        "quota": "Cost ratio",
+        "quotaHint": "AI costs in % of revenue"
+      },
+      "chart": {
+        "withRevenue": "Revenue and AI costs",
+        "costsOnly": "AI costs of the last 6 months",
+        "hintRevenue": "Green is revenue, next to it the costs by feature, below the cost ratio. Click selects the month.",
+        "hint": "The costs by feature. Click selects the month."
+      },
+      "byFeature": "By feature",
+      "freeRequests": "{count, plural, one {# request} other {# requests}} without cost (free model).",
+      "topFeature": "Most expensive: {feature}.",
+      "topUsers": "Most expensive users this month",
+      "requests": "{count, plural, one {# request} other {# requests}}",
+      "perActiveUser": "{value} per active user ({count} with AI requests this month)",
+      "empty": "No AI requests this month.",
+      "free": "free",
+      "revenueDisabled": "Polar is not set up",
+      "revenueUnavailable": "Polar not reachable",
+      "result": "Result",
+      "costsOnly": "costs only",
+      "openDetail": "AI costs of {name}",
+      "columns": {
+        "feature": "Feature",
+        "requests": "Requests",
+        "tokens": "Tokens",
+        "cost": "Cost",
+        "costs": "AI costs",
+        "paid": "Paid",
+        "quota": "Ratio"
+      },
+      "detail": {
+        "title": "AI costs in {month}",
+        "month": "Month",
+        "allTime": "All time",
+        "perRequest": "Per request",
+        "paid": "Paid this month",
+        "costs": "AI costs this month",
+        "history": "History",
+        "models": "Models this month"
+      }
     }
   },
   "legal": {
@@ -575,7 +639,7 @@
         "logs": "Technical server logs (for example IP address and request time): to operate the service securely and to find faults. Legal basis: legitimate interest (Art. 6(1)(f) GDPR).",
         "errors": "Error reports (technical details about an error, the page, browser and approximate location): to find and fix errors. Legal basis: legitimate interest in a stable service (Art. 6(1)(f) GDPR).",
         "analytics": "Anonymous usage statistics without cookies and without personal profiles: to understand how the service is used. Legal basis: legitimate interest (Art. 6(1)(f) GDPR).",
-        "ai": "Messages you write in the AI chat are sent to the AI provider named below to generate the answer. They are not stored on our server beyond a short technical buffer of up to 24 hours. Legal basis: performance of the contract (Art. 6(1)(b) GDPR), you decide whether to use the feature."
+        "ai": "Messages you write in the AI chat are sent to the AI provider named below to generate the answer. They are not stored on our server beyond a short technical buffer of up to 24 hours. Legal basis: performance of the contract (Art. 6(1)(b) GDPR), you decide whether to use the feature. For every request we also record the feature, model, number of tokens and cost, without your messages, to keep an eye on the costs of the service (legitimate interest, Art. 6(1)(f) GDPR). These records are deleted with your account."
       },
       "recipients": {
         "title": "Who receives your data",

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server"
 import { EntityContainer, PageHeader } from "@/components/entity-components"
 import { AdminStats } from "@/features/admin/components/admin-stats"
+import { AiCostsSection } from "@/features/admin/components/ai-costs/ai-costs-section"
 import { prefetchAdminStats } from "@/features/admin/server/prefetch"
 import { requireAdmin } from "@/lib/auth-utils"
 import { navTitle } from "@/lib/page-metadata"
@@ -25,7 +26,10 @@ export default async function AdminPage() {
           <PageHeader title={t("title")} description={t("description")} />
         }
       >
-        <AdminStats />
+        <div className="flex flex-col gap-10">
+          <AdminStats />
+          <AiCostsSection />
+        </div>
       </EntityContainer>
     </HydrateClient>
   )

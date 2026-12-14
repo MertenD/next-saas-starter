@@ -429,7 +429,13 @@
       "suggestion1": "Erkläre fortsetzbare Streams in einfachen Worten",
       "suggestion2": "Schreibe eine TypeScript-Funktion, die eine andere Funktion entprellt (debounce)",
       "suggestion3": "Gib mir eine kurze Checkliste für den Launch eines SaaS-Produkts",
-      "proRequiredError": "Der KI-Chat ist Teil des Pro-Plans."
+      "proRequiredError": "Der KI-Chat ist Teil des Pro-Plans.",
+      "aiErrors": {
+        "quota": "Der KI-Dienst hat kein Guthaben mehr oder sein Limit erreicht. Versuch es später noch einmal oder melde es dem Betreiber.",
+        "busy": "Der KI-Dienst ist gerade ausgelastet. Versuch es in einer Minute noch einmal.",
+        "unavailable": "Die KI-Funktionen sind in dieser Installation nicht eingerichtet.",
+        "generic": "Die KI-Anfrage ist fehlgeschlagen. Bitte versuch es noch einmal."
+      }
     },
     "inngest": {
       "heading": "Hintergrundjobs - Inngest",
@@ -547,6 +553,64 @@
       "noSubscription": "Dieser Nutzer hat kein aktives Abo.",
       "activeBan": "{count, plural, one {Dieser Nutzer hat # aktives Abo.} other {Dieser Nutzer hat # aktive Abos.}} Das Sperren kündigt es bei Polar nicht: Es läuft weiter, der Kunde wird weiter belastet und nichts wird erstattet. Kündige es vorher im Polar-Dashboard, falls das nicht gewollt ist.",
       "activeDelete": "{count, plural, one {Dieser Nutzer hat # aktives Abo.} other {Dieser Nutzer hat # aktive Abos.}} Beim Löschen wird zuerst der Polar-Kunde gelöscht. Das kündigt das Abo sofort und entzieht die Leistungen. Polar erstattet nichts automatisch: Falls eine Erstattung fällig ist, veranlasse sie vor dem Löschen im Polar-Dashboard."
+    },
+    "costs": {
+      "title": "KI-Kosten",
+      "description": "Was OpenRouter für die KI-Anfragen berechnet hat, nach Funktion und Monat, neben den Einnahmen aus Polar. Beträge in US-Dollar.",
+      "month": "Monat",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "features": {
+        "chat": "Chat"
+      },
+      "tiles": {
+        "revenue": "Einnahmen (Polar)",
+        "revenueNet": "netto {net}",
+        "costs": "KI-Kosten",
+        "costsHint": "{requests, plural, one {# Anfrage} other {# Anfragen}}",
+        "result": "Ergebnis nach KI-Kosten",
+        "resultHint": "vor Polar-Gebühren und Hosting",
+        "quota": "Kostenquote",
+        "quotaHint": "KI-Kosten in % der Einnahmen"
+      },
+      "chart": {
+        "withRevenue": "Einnahmen und KI-Kosten",
+        "costsOnly": "KI-Kosten der letzten 6 Monate",
+        "hintRevenue": "Grün die Einnahmen, daneben die Kosten nach Funktion, darunter die Kostenquote. Klick wählt den Monat.",
+        "hint": "Die Kosten nach Funktion. Klick wählt den Monat."
+      },
+      "byFeature": "Nach Funktion",
+      "freeRequests": "{count, plural, one {# Anfrage} other {# Anfragen}} ohne Kosten (Gratis-Modell).",
+      "topFeature": "Am teuersten: {feature}.",
+      "topUsers": "Teuerste Nutzer im Monat",
+      "requests": "{count, plural, one {# Anfrage} other {# Anfragen}}",
+      "perActiveUser": "{value} pro aktivem Nutzer ({count} mit KI-Anfragen in diesem Monat)",
+      "empty": "Keine KI-Anfragen in diesem Monat.",
+      "free": "gratis",
+      "revenueDisabled": "Polar ist nicht eingerichtet",
+      "revenueUnavailable": "Polar nicht erreichbar",
+      "result": "Ergebnis",
+      "costsOnly": "nur Kosten",
+      "openDetail": "KI-Kosten von {name}",
+      "columns": {
+        "feature": "Funktion",
+        "requests": "Anfragen",
+        "tokens": "Tokens",
+        "cost": "Kosten",
+        "costs": "KI-Kosten",
+        "paid": "Bezahlt",
+        "quota": "Quote"
+      },
+      "detail": {
+        "title": "KI-Kosten im {month}",
+        "month": "Monat",
+        "allTime": "Seit Beginn",
+        "perRequest": "Pro Anfrage",
+        "paid": "Bezahlt im Monat",
+        "costs": "KI-Kosten im Monat",
+        "history": "Verlauf",
+        "models": "Modelle im Monat"
+      }
     }
   },
   "legal": {
@@ -575,7 +639,7 @@
         "logs": "Technische Server-Protokolle (zum Beispiel IP-Adresse und Zeitpunkt der Anfrage): um den Dienst sicher zu betreiben und Fehler zu finden. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).",
         "errors": "Fehlerberichte (technische Angaben zu einem Fehler, zur Seite, zum Browser und ungefährer Standort): um Fehler zu finden und zu beheben. Rechtsgrundlage: berechtigtes Interesse an einem stabilen Dienst (Art. 6 Abs. 1 lit. f DSGVO).",
         "analytics": "Anonyme Nutzungsstatistik ohne Cookies und ohne personenbezogene Profile: um zu verstehen, wie der Dienst genutzt wird. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).",
-        "ai": "Nachrichten, die du im KI-Chat schreibst, werden zur Erzeugung der Antwort an den unten genannten KI-Anbieter gesendet. Auf unserem Server werden sie nur in einem kurzen technischen Zwischenspeicher von bis zu 24 Stunden gehalten. Rechtsgrundlage: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO), du entscheidest, ob du die Funktion nutzt."
+        "ai": "Nachrichten, die du im KI-Chat schreibst, werden zur Erzeugung der Antwort an den unten genannten KI-Anbieter gesendet. Auf unserem Server werden sie nur in einem kurzen technischen Zwischenspeicher von bis zu 24 Stunden gehalten. Rechtsgrundlage: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO), du entscheidest, ob du die Funktion nutzt. Zu jeder Anfrage speichern wir außerdem Funktion, Modell, Anzahl der Tokens und Kosten, ohne deine Nachrichten, um die Kosten des Dienstes im Blick zu behalten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Diese Einträge werden mit deinem Konto gelöscht."
       },
       "recipients": {
         "title": "Wer deine Daten erhält",

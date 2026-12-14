@@ -81,3 +81,7 @@ Deleting a user is irreversible on both sides. Use the UI for it: calling the Be
 1. Add the procedure to `src/features/admin/server/router.ts` using `adminProcedure`, never `protectedProcedure`.
 2. Put the UI under `src/app/(dashboard)/admin/` and call `requireAdmin()` at the top of the page.
 3. Add a sidebar entry to `ADMIN_ITEMS` in `src/components/app-sidebar.tsx` and the `sidebar.nav.*` messages.
+
+## AI costs
+
+Every AI request is stored in `AiUsage` (feature, model, tokens, cost as OpenRouter reports it, no messages) by `recordAiUsage()` in `src/lib/ai-usage.ts`. The admin overview shows the costs of a month next to the Polar revenue, the users table what each user paid and cost. Stopped answers report no usage and are not recorded. A new AI call uses `aiModel()`, calls `recordAiUsage()` and adds its feature to `AI_FEATURES`, the labels (`admin.costs.features`) and `FEATURE_COLORS`.

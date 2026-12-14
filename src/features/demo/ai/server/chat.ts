@@ -1,7 +1,8 @@
 import { convertToModelMessages, streamText } from "ai"
 import { AI_SYSTEM_PROMPT } from "@/features/demo/ai/model/ai-chat"
 import type { ChatRequestInput } from "@/features/demo/ai/schema/ai-chat-schema"
-import { AI_MODEL, openrouter } from "@/lib/ai"
+import { AI_MODEL, aiModel } from "@/lib/ai"
+import { recordAiUsage } from "@/lib/ai-usage"
 import { createLogger } from "@/lib/logging/logger"
 import { getRedis } from "@/lib/redis"
 import { getStreamContext } from "@/lib/stream-context"
@@ -79,15 +80,37 @@ export async function startChatStream(
     }
   }
 
+  // Settles with the first piece of the answer, or with the error that kept
+  // the model from answering at all
+  let settle: (error: unknown) => void = () => {}
+  const started = new Promise<unknown>((resolve) => {
+    settle = resolve
+  })
+
   const result = streamText({
-    model: openrouter(AI_MODEL),
+    model: aiModel(AI_MODEL),
     system: AI_SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: controller.signal,
-    onFinish: forget,
-    onAbort: forget,
+    onChunk: () => settle(null),
+    onFinish: async ({ totalUsage, providerMetadata }) => {
+      settle(null)
+      forget()
+      await recordAiUsage({
+        userId,
+        feature: "chat",
+        model: AI_MODEL,
+        usage: totalUsage,
+        providerMetadata,
+      })
+    },
+    onAbort: () => {
+      settle(null)
+      forget()
+    },
     // Setting onError replaces the AI SDK's default error output, so log here
     onError: ({ error }) => {
+      settle(error)
       forget()
       log.error({ err: error, model: AI_MODEL }, "AI generation failed")
     },
@@ -105,7 +128,12 @@ export async function startChatStream(
     () => result.textStream,
   )
 
-  return stream ?? result.textStream
+  // Runs the model even while nobody reads the returned stream yet
+  void result.consumeStream()
+  const error = await started
+  if (error) return { ok: false as const, error }
+
+  return { ok: true as const, stream: stream ?? result.textStream }
 }
 
 /**

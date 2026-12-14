@@ -9,7 +9,7 @@ What this template does for data protection, and what is still on you. The techn
 | GDPR topic | What the template does | Where |
 |---|---|---|
 | Information duties (Art. 12-14) | Public privacy policy at `/privacy` and imprint at `/imprint`, linked under the sign-in pages and in Settings. The policy lists the data, purposes, legal bases, recipients, cookies, retention and rights, and **follows your configuration**: Polar, Resend, OpenRouter, Sentry, Plausible and OAuth providers only appear when switched on. A notice with a link is shown on the sign-up form. | `src/app/(legal)/`, `src/config/legal.ts`, messages `legal.*` |
-| Access and portability (Art. 15, 20) | "Download my data" (Settings > Privacy) returns a JSON file with the profile, sign-in methods, sessions, posts and the customer record from Polar. Secrets (password hash, session tokens, OAuth tokens) are left out. | `GET /api/account/export`, `buildUserDataExport()` in `src/features/privacy/server/export.ts` |
+| Access and portability (Art. 15, 20) | "Download my data" (Settings > Privacy) returns a JSON file with the profile, sign-in methods, sessions, posts, AI usage records and the customer record from Polar. Secrets (password hash, session tokens, OAuth tokens) are left out. | `GET /api/account/export`, `buildUserDataExport()` in `src/features/privacy/server/export.ts` |
 | Rectification (Art. 16) | Users edit their profile themselves. | Settings > Account |
 | Erasure (Art. 17) | "Delete my account" (Settings > Privacy), confirmed by an email link. Deletes the account with all data and the external data, see [Account deletion](#account-deletion). | `user.deleteUser` in `src/lib/auth.ts`, `src/lib/user-data.ts` |
 | Restriction and objection (Art. 18, 21) | Handled by contact: the privacy policy names the email address from `LEGAL.privacyEmail`. There is no profiling or automated decision-making. | `src/config/legal.ts` |
@@ -53,6 +53,7 @@ Keep this in sync with `src/features/privacy/server/export.ts` (what is exported
 | Session token, IP address, user agent, times | PostgreSQL `session` | Sign-in, security | Max. 7 days, expired rows purged daily | Daily job, cascade on deletion |
 | Verification and reset tokens (include the email) | PostgreSQL `verification` | Email verification, password reset | Until they expire, purged daily | Daily job |
 | Posts (demo content) | PostgreSQL `post` | The posts demo | Until deleted | Cascade on deletion |
+| AI usage: feature, model, tokens, cost (no messages) | PostgreSQL `AiUsage` | Cost overview in the admin area | Until deletion | Cascade on deletion |
 | Customer record, subscriptions | Polar | Billing | While the customer exists, legal records longer | `deletePolarCustomer()` |
 | AI chat stream chunks and pointers | Redis | Resume a running answer | 24 hours | TTL, `deleteUserRedisData()` |
 | AI chat messages | Browser `sessionStorage` | Chat history of the demo | Until the tab closes or sign-out | Sign-out, `ClearLocalData` |

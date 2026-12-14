@@ -1,6 +1,7 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { useState } from "react"
 import {
   EmptyView,
   ErrorView,
@@ -17,6 +18,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { isAdminRole, isOwnerRole } from "@/config/model/role"
+import { useCostMonth } from "@/features/admin/components/ai-costs/cost-ui"
+import {
+  CostQuota,
+  CostValue,
+  useUsersCosts,
+} from "@/features/admin/components/ai-costs/user-cost-cells"
+import { UserCostsSheet } from "@/features/admin/components/ai-costs/user-costs-sheet"
 import { UserActions } from "@/features/admin/components/user-actions"
 import { useAdminUsers } from "@/features/admin/hooks/use-admin-users"
 import { useAdminUsersParams } from "@/features/admin/hooks/use-admin-users-params"
@@ -27,6 +35,14 @@ export function UsersTable() {
   const format = useFormatter()
   const { data, isPending, isError, isFetching, refetch } = useAdminUsers()
   const [params, setParams] = useAdminUsersParams()
+  const tCosts = useTranslations("admin.costs")
+  const [month] = useCostMonth()
+  const costs = useUsersCosts(month, data?.items.map((user) => user.id) ?? [])
+  const [costUser, setCostUser] = useState<{
+    id: string
+    name: string
+    email: string
+  } | null>(null)
 
   if (isPending) {
     return (
@@ -79,6 +95,15 @@ export function UsersTable() {
             <TableHead>{t("columns.role")}</TableHead>
             <TableHead>{t("columns.status")}</TableHead>
             <TableHead>{t("columns.createdAt")}</TableHead>
+            <TableHead className="text-right">
+              {tCosts("columns.paid")}
+            </TableHead>
+            <TableHead className="text-right">
+              {tCosts("columns.costs")}
+            </TableHead>
+            <TableHead className="text-right">
+              {tCosts("columns.quota")}
+            </TableHead>
             <TableHead className="w-12">
               <span className="sr-only">{t("columns.actions")}</span>
             </TableHead>
@@ -114,6 +139,30 @@ export function UsersTable() {
               <TableCell className="text-muted-foreground">
                 {format.dateTime(user.createdAt, { dateStyle: "medium" })}
               </TableCell>
+              <TableCell className="text-right">
+                <CostValue
+                  costs={costs.byUser.get(user.id)}
+                  isLoading={costs.isLoading}
+                  field="paid"
+                />
+              </TableCell>
+              <TableCell className="text-right">
+                <button
+                  type="button"
+                  className="underline underline-offset-4"
+                  onClick={() => setCostUser(user)}
+                  aria-label={tCosts("openDetail", { name: user.name })}
+                >
+                  <CostValue
+                    costs={costs.byUser.get(user.id)}
+                    isLoading={costs.isLoading}
+                    field="cost"
+                  />
+                </button>
+              </TableCell>
+              <TableCell className="text-right">
+                <CostQuota costs={costs.byUser.get(user.id)} />
+              </TableCell>
               <TableCell>
                 {/* Reserves the height of the 48px icon button, so rows without actions (yourself, owners) are not shorter */}
                 <div className="flex h-12 items-center justify-end">
@@ -124,6 +173,11 @@ export function UsersTable() {
           ))}
         </TableBody>
       </Table>
+      <UserCostsSheet
+        user={costUser}
+        month={month}
+        onOpenChange={(open) => !open && setCostUser(null)}
+      />
     </div>
   )
 }

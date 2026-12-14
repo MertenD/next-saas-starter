@@ -2,6 +2,7 @@ import { env } from "@/config/env"
 import { isPaidPlan, PRO_REQUIRED_ERROR } from "@/config/model/plan"
 import { chatRequestSchema } from "@/features/demo/ai/schema/ai-chat-schema"
 import { startChatStream } from "@/features/demo/ai/server/chat"
+import { toAiErrorCode } from "@/lib/ai-error"
 import { getEnforcedPlanId, getSessionOnServer } from "@/lib/auth-utils"
 import { setLogUserId } from "@/lib/logging/context"
 import { withRequestLogging } from "@/lib/logging/request-logging"
@@ -40,9 +41,16 @@ export const POST = withRequestLogging(async (req: Request) => {
     return Response.json({ error: "Invalid chat request." }, { status: 400 })
   }
 
-  const stream = await startChatStream(session.user.id, parsed.data)
+  const answer = await startChatStream(session.user.id, parsed.data)
+  if (!answer.ok) {
+    // A code the chat translates, never the provider's own text
+    return Response.json(
+      { error: toAiErrorCode(answer.error) },
+      { status: 502 },
+    )
+  }
 
-  return new Response(stream, {
+  return new Response(answer.stream, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   })
 })

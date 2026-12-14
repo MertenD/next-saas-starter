@@ -55,6 +55,17 @@ export async function buildUserDataExport(userId: string) {
           expiresAt: true,
         },
       },
+      aiUsage: {
+        orderBy: { createdAt: "desc" },
+        select: {
+          feature: true,
+          model: true,
+          inputTokens: true,
+          outputTokens: true,
+          cost: true,
+          createdAt: true,
+        },
+      },
       posts: {
         orderBy: { createdAt: "desc" },
         select: {
@@ -70,7 +81,7 @@ export async function buildUserDataExport(userId: string) {
   })
 
   if (!user) return null
-  const { accounts, sessions, posts, ...profile } = user
+  const { accounts, sessions, posts, aiUsage, ...profile } = user
 
   return {
     exportedAt: new Date().toISOString(),
@@ -79,6 +90,7 @@ export async function buildUserDataExport(userId: string) {
     signInMethods: accounts,
     sessions,
     posts,
+    aiUsage,
     billing: await loadBillingData(userId),
   }
 }

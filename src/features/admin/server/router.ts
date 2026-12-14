@@ -1,11 +1,18 @@
 import { TRPCError } from "@trpc/server"
 import { headers } from "next/headers"
+import * as z from "zod"
 import { isOwnerRole } from "@/config/model/role"
+import { MONTH_PATTERN } from "@/features/admin/model/cost-month"
 import {
   adminUserIdSchema,
   adminUsersQuerySchema,
   setUserRoleSchema,
 } from "@/features/admin/schema/admin-schema"
+import {
+  getAiCostsOverview,
+  getCostsForUsers,
+  getUserAiCosts,
+} from "@/features/admin/server/ai-costs"
 import { getBillingStats } from "@/features/admin/server/billing-stats"
 import { auth } from "@/lib/auth"
 import { getPolarCustomerState } from "@/lib/auth-utils"
@@ -123,6 +130,26 @@ export const adminRouter = createTRPCRouter({
         hasPreviousPage: page > 1,
       }
     }),
+
+  /** AI costs of a month (OpenRouter) next to the revenue (Polar). */
+  aiCosts: adminProcedure
+    .input(z.object({ month: z.string().regex(MONTH_PATTERN) }))
+    .query(({ input }) => getAiCostsOverview(input.month)),
+
+  /** AI costs and payments of a month for the users shown in the list. */
+  aiCostsForUsers: adminProcedure
+    .input(
+      z.object({
+        month: z.string().regex(MONTH_PATTERN),
+        userIds: z.array(z.string().min(1)).max(100),
+      }),
+    )
+    .query(({ input }) => getCostsForUsers(input.month, input.userIds)),
+
+  /** One user's AI costs by feature, model and month. */
+  userAiCosts: adminProcedure
+    .input(adminUserIdSchema.extend({ month: z.string().regex(MONTH_PATTERN) }))
+    .query(({ input }) => getUserAiCosts(input.userId, input.month)),
 
   /** Overview numbers: user counts from the database, billing numbers live from Polar. */
   stats: adminProcedure.query(async () => {

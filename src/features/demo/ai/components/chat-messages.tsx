@@ -13,6 +13,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { getAiErrorKind } from "@/config/model/ai-error"
 import { PRO_REQUIRED_ERROR } from "@/config/model/plan"
 import {
   getMessageText,
@@ -57,6 +58,8 @@ function getErrorText(
   if (error.message.includes(PRO_REQUIRED_ERROR)) {
     return t("proRequiredError")
   }
+  const aiError = getAiErrorKind(error.message)
+  if (aiError) return t(`aiErrors.${aiError}`)
   return t("genericError", { message: error.message })
 }
 
